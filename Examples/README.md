@@ -97,6 +97,8 @@ To run the examples yourself, install the package and `tabulate` (used to print 
     *   **Goal:** Learn how to detect divergent trends across distribution quantiles (flood peaks vs drought baseflows, winter runoff pulses) and protect against sampling frequency drift traps.
 *   [**Example 37: Monthly Sampled Data with Missing Values & Censoring**](./37_Monthly_Censored_Quantile_Kendall/README.md)
     *   **Goal:** Apply Quantile-Kendall to real-world monthly monitoring datasets (10–25 years), handling missing sampling visits, incomplete block dropping, changing detection limits, and divergent risk regimes.
+*   [**Example 38: Seasonal-Trend Decomposition of a Real Record**](./38_Seasonal_Trend_Decomposition/README.md)
+    *   **Goal:** Use the opt-in `decompose` function to describe seasonality (amplitude, peak day), plot trend + seasonal + remainder, and run a trend test on the deseasonalised series side by side with Seasonal Kendall, on 50 years of USGS nitrate data with a non-detect kept censored.
 
 ## Detailed Guides
 

@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — Opt-in seasonal-trend decomposition (`decompose`)
+
+New, **opt-in** module. **No existing default or result changes**; the Seasonal Kendall test remains the recommended trend test for seasonal data. See [decomposition.md](decomposition.md) and [Example 38](Examples/38_Seasonal_Trend_Decomposition/README.md).
+
+* **`decompose(x, t, ...)`**: robust, censoring-aware harmonic + local-regression decomposition for irregularly sampled data.
+  * The seasonal part uses annual harmonics. K is capped by phase coverage (a single isolated sample cannot lift the cap) and chosen by BIC.
+  * The trend is a time-window local-linear smoother that is safe for irregular sampling.
+  * The two are fitted by backfitting to convergence, with one shared set of bisquare robustness weights.
+  * Options: time-varying seasonal mode (`seasonal="time_varying"`), an automatic choice with a parametric block-bootstrap test (`seasonal="auto"`), block-bootstrap bands (`n_boot`), and random re-imputations (`n_imputations`).
+* **Censored values without substitution.** Non-detects are imputed with the optional `ndimpute` package from residuals around the fitted model, iterated to convergence. The imputations are used only to estimate the components. In `DecompositionResult.deseasonalized_series()` non-detects stay censored, with shifted limits (`ln DL − seasonal`, or `DL · exp(−seasonal)` on the original scale).
+* **`DecompositionResult`** provides `predict`, `to_dataframe`, `plot` and `deseasonalized_series`, which returns `(x, t)` exactly as MannKS trend functions accept them.
+* **`deseasonalized_trend_test(res, ...)`** runs `trend_test` on the deseasonalised series. With censored data it requires `sens_slope_method="ats"`.
+* **`plot_decomposition`** draws the five-panel diagnostic plot.
+* **Packaging:** `ndimpute` is an optional extra (`pip install "mannks[censored]"`). Core dependency floors are unchanged. CI installs the extra on the SciPy 1.14 and latest jobs; in the minimum-versions job the censored tests skip.
+* **Validation:** a pre-registered plan, the data snapshot and the report are in `validation/53_Decomposition/`.
+
 ## 0.7.2 — Segmented trend audit fixes, external R validation & CI portability
 
 Comprehensive statistical, numerical, and API audit release for the segmented trend subsystem (`segmented_trend_test`, `HybridSegmentedTrend`, `find_best_segmentation`, `calculate_breakpoint_probability`, and `plot_segmented_trend`).
