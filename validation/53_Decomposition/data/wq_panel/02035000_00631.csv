@@ -1,0 +1,1101 @@
+date,value,censored,event
+1973-01-28 10:00,0.41,False,Routine sample
+1974-02-21 09:30,0.6,False,Routine sample
+1974-03-12 09:25,0.23,False,Routine sample
+1974-04-22 10:30,0.07,False,Routine sample
+1974-05-20 09:30,0.28,False,Routine sample
+1974-06-01 12:30,0.44,False,Routine sample
+1974-06-02 17:00,0.01,False,Routine sample
+1974-06-15 12:00,0.3,False,Routine sample
+1974-07-15 12:30,0.07,False,Routine sample
+1974-08-01 08:00,0.27,False,Routine sample
+1974-08-15 08:00,0.17,False,Routine sample
+1974-11-01 17:30,0.09,False,Routine sample
+1974-11-15 20:00,0.08,False,Routine sample
+1974-12-01 16:00,0.26,False,Routine sample
+1974-12-15 14:00,0.4,False,Routine sample
+1975-01-01 15:30,0.24,False,Routine sample
+1975-01-15 12:00,0.28,False,Routine sample
+1975-02-15 12:15,0.35,False,Routine sample
+1975-03-01 12:00,0.32,False,Routine sample
+1975-03-15 08:00,0.42,False,Routine sample
+1975-04-01 11:00,0.25,False,Routine sample
+1975-04-15 08:00,0.15,False,Routine sample
+1975-05-01 08:00,0.25,False,Routine sample
+1975-05-15 07:00,0.17,False,Routine sample
+1975-06-01 14:00,0.41,False,Routine sample
+1975-06-15 15:30,0.19,False,Routine sample
+1975-07-01 08:30,0.47,False,Routine sample
+1975-07-15 19:00,0.36,False,Routine sample
+1975-08-01 18:30,0.12,False,Routine sample
+1975-08-15 12:00,0.55,False,Routine sample
+1975-09-01 12:00,0.54,False,Routine sample
+1975-09-15 19:30,0.45,False,Routine sample
+1975-10-01 07:30,0.39,False,Routine sample
+1975-10-15 08:00,0.24,False,Routine sample
+1975-11-01 08:00,0.26,False,Routine sample
+1975-11-15 08:00,0.36,False,Routine sample
+1975-12-01 08:00,0.22,False,Routine sample
+1975-12-15 09:00,0.31,False,Routine sample
+1976-01-01 19:00,0.44,False,Routine sample
+1976-01-15 12:00,0.4,False,Routine sample
+1979-08-21 09:30,0.27,False,Routine sample
+1979-09-07 07:30,0.33,False,Routine sample
+1979-09-24 15:00,0.22,False,Routine sample
+1979-10-11 09:00,0.28,False,Routine sample
+1979-10-24 14:30,0.26,False,Routine sample
+1979-11-13 14:00,0.18,False,Routine sample
+1979-11-19 09:00,0.15,False,Routine sample
+1979-12-18 13:00,0.34,False,Routine sample
+1980-01-15 14:00,0.33,False,Routine sample
+1980-01-25 12:30,0.28,False,Routine sample
+1980-02-08 13:00,0.35,False,Routine sample
+1980-02-22 13:30,0.27,False,Routine sample
+1980-03-06 14:00,0.25,False,Routine sample
+1980-03-14 12:30,0.29,False,Routine sample
+1980-03-20 10:30,0.33,False,Routine sample
+1980-03-31 13:00,0.37,False,Routine sample
+1980-04-01 10:45,0.35,False,Routine sample
+1980-04-15 12:00,0.31,False,Routine sample
+1980-04-15 17:40,0.34,False,Routine sample
+1980-04-16 00:30,0.32,False,Routine sample
+1980-04-16 06:00,0.32,False,Routine sample
+1980-04-16 09:30,0.27,False,Routine sample
+1980-04-16 13:00,0.28,False,Routine sample
+1980-04-17 16:05,0.27,False,Routine sample
+1980-04-28 10:15,0.4,False,Routine sample
+1980-05-06 08:30,0.18,False,Routine sample
+1980-05-23 13:00,0.31,False,Routine sample
+1980-06-13 09:15,0.79,False,Routine sample
+1980-06-25 08:45,0.19,False,Routine sample
+1980-07-09 12:30,0.16,False,Routine sample
+1980-07-15 13:15,0.33,False,Routine sample
+1980-08-12 12:00,0.29,False,Routine sample
+1980-09-03 11:30,0.11,False,Routine sample
+1980-10-09 12:00,0.46,False,Routine sample
+1980-10-20 09:45,0.24,False,Routine sample
+1980-11-13 12:00,0.09,False,Routine sample
+1980-12-16 12:00,0.3,False,Routine sample
+1981-01-15 13:00,0.37,False,Routine sample
+1981-02-11 12:30,0.26,False,Routine sample
+1981-02-12 09:10,0.35,False,Routine sample
+1981-02-12 14:45,0.37,False,Routine sample
+1981-02-13 10:45,0.36,False,Routine sample
+1981-02-21 08:30,0.49,False,Routine sample
+1981-03-10 11:45,0.39,False,Routine sample
+1981-04-15 12:00,0.39,False,Routine sample
+1981-05-19 12:00,0.42,False,Routine sample
+1981-05-22 15:00,0.42,False,Routine sample
+1981-05-30 11:00,0.3,False,Routine sample
+1981-05-30 17:00,0.39,False,Routine sample
+1981-06-03 12:00,0.32,False,Routine sample
+1981-07-09 12:00,0.44,False,Routine sample
+1981-08-14 12:00,0.36,False,Routine sample
+1981-09-03 12:30,0.26,False,Routine sample
+1981-09-30 12:45,0.08,False,Routine sample
+1981-10-07 11:00,0.18,False,Routine sample
+1982-01-27 12:30,0.4,False,Routine sample
+1982-04-01 09:15,0.32,False,Routine sample
+1982-05-14 08:30,0.1,True,Routine sample
+1982-07-13 08:15,0.35,False,Routine sample
+1982-08-17 09:15,0.48,False,Routine sample
+1982-11-16 09:45,0.15,False,Routine sample
+1983-01-12 09:15,0.35,False,Routine sample
+1983-03-03 13:30,0.24,False,Routine sample
+1983-04-20 13:00,0.32,False,Routine sample
+1983-06-02 10:00,0.11,False,Routine sample
+1983-08-23 11:00,0.1,True,Routine sample
+1983-11-18 10:30,0.26,False,Routine sample
+1984-01-12 13:00,0.45,False,Routine sample
+1984-03-22 11:45,0.23,False,Routine sample
+1984-04-24 10:00,0.21,False,Routine sample
+1984-06-13 08:45,0.1,True,Routine sample
+1984-07-13 10:30,0.28,False,Routine sample
+1984-07-25 14:30,0.14,False,Routine sample
+1984-08-06 12:45,0.34,False,Routine sample
+1984-09-27 14:30,0.1,True,Routine sample
+1984-10-30 08:45,0.39,False,Routine sample
+1984-11-27 09:15,0.15,False,Routine sample
+1984-12-10 09:30,0.66,False,Routine sample
+1985-01-29 09:45,0.43,False,Routine sample
+1985-02-26 09:15,0.3,False,Routine sample
+1985-03-28 13:00,0.1,True,Routine sample
+1985-04-29 09:15,0.38,False,Routine sample
+1985-05-30 09:00,0.53,False,Routine sample
+1985-06-26 09:00,0.1,True,Routine sample
+1985-07-30 10:00,0.28,False,Routine sample
+1985-08-28 13:00,0.41,False,Routine sample
+1985-09-25 13:00,0.3,False,Routine sample
+1985-10-25 08:30,0.25,False,Routine sample
+1985-11-04 12:50,0.17,False,Flood
+1985-11-06 13:30,0.3,False,Flood
+1985-12-30 10:30,0.35,False,Routine sample
+1986-01-29 10:00,0.25,False,Routine sample
+1986-02-26 12:00,0.1,True,Routine sample
+1986-03-27 12:30,0.28,False,Routine sample
+1986-04-29 12:00,0.1,True,Routine sample
+1986-05-29 11:45,0.39,False,Routine sample
+1986-06-26 12:15,0.1,True,Routine sample
+1986-08-27 12:15,0.17,False,Routine sample
+1986-11-24 12:00,0.4,False,Routine sample
+1987-01-29 11:00,0.46,False,Routine sample
+1987-02-25 11:30,0.38,False,Routine sample
+1987-04-18 08:00,0.25,False,Flood
+1987-06-29 12:00,0.1,True,Routine sample
+1987-08-27 13:30,0.1,True,Routine sample
+1987-11-25 09:30,0.26,False,Routine sample
+1988-01-14 10:15,0.39,False,Routine sample
+1988-01-28 11:30,0.34,False,Routine sample
+1988-02-25 09:30,0.35,False,Routine sample
+1988-04-28 12:30,0.26,False,Routine sample
+1988-06-20 09:30,0.06,False,Routine sample
+1988-06-29 11:30,0.18,False,Routine sample
+1988-07-21 11:05,0.15,False,Routine sample
+1988-08-08 11:15,0.04,False,Routine sample
+1988-08-30 09:30,0.1,True,Routine sample
+1988-08-30 09:31,0.06,False,Routine sample
+1988-10-25 11:00,0.04,True,Routine sample
+1988-11-22 10:58,0.24,False,Routine sample
+1988-11-28 10:00,0.23,False,Routine sample
+1988-11-28 10:01,0.19,False,Routine sample
+1988-12-19 11:20,0.19,False,Routine sample
+1988-12-28 13:30,0.1,True,Routine sample
+1988-12-28 13:31,0.17,False,Routine sample
+1989-01-05 15:05,0.24,False,Routine sample
+1989-01-17 15:10,0.23,False,Routine sample
+1989-01-18 09:30,0.22,False,Routine sample
+1989-01-19 09:25,0.27,False,Routine sample
+1989-02-14 11:00,0.14,False,Routine sample
+1989-02-22 11:00,0.23,False,Routine sample
+1989-02-22 11:01,0.24,False,Routine sample
+1989-02-23 09:30,0.27,False,Routine sample
+1989-03-07 10:00,0.26,False,Routine sample
+1989-03-08 09:20,0.34,False,Routine sample
+1989-03-10 09:15,0.31,False,Routine sample
+1989-03-11 12:15,0.33,False,Routine sample
+1989-03-23 10:00,0.27,False,Routine sample
+1989-03-24 10:30,0.14,False,Routine sample
+1989-03-25 09:00,0.22,False,Routine sample
+1989-03-26 08:00,0.29,False,Routine sample
+1989-03-27 08:00,0.25,False,Routine sample
+1989-03-28 08:00,0.26,False,Routine sample
+1989-03-29 08:00,0.26,False,Routine sample
+1989-04-25 09:30,0.1,True,Routine sample
+1989-04-25 09:31,0.08,False,Routine sample
+1989-04-27 13:30,0.24,False,Routine sample
+1989-04-28 09:00,0.19,False,Routine sample
+1989-04-29 08:30,0.29,False,Routine sample
+1989-04-30 08:30,0.29,False,Routine sample
+1989-05-01 13:30,0.27,False,Routine sample
+1989-05-02 10:30,0.24,False,Routine sample
+1989-05-03 09:30,0.28,False,Routine sample
+1989-05-03 15:30,0.27,False,Routine sample
+1989-05-04 10:30,0.25,False,Routine sample
+1989-05-04 15:00,0.25,False,Routine sample
+1989-05-06 08:30,0.27,False,Routine sample
+1989-05-07 08:00,0.25,False,Routine sample
+1989-05-08 10:30,0.25,False,Routine sample
+1989-05-09 10:00,0.28,False,Routine sample
+1989-05-10 11:00,0.31,False,Routine sample
+1989-05-11 09:30,0.31,False,Routine sample
+1989-05-12 13:45,0.29,False,Routine sample
+1989-05-13 08:30,0.27,False,Routine sample
+1989-05-14 08:30,0.31,False,Routine sample
+1989-05-15 09:00,0.34,False,Routine sample
+1989-06-08 11:00,0.28,False,Routine sample
+1989-06-28 14:00,0.36,False,Routine sample
+1989-06-28 14:01,0.4,False,Routine sample
+1989-07-06 10:30,0.31,False,Routine sample
+1989-07-07 10:30,0.26,False,Routine sample
+1989-07-17 09:45,0.24,False,Routine sample
+1989-07-18 08:30,0.39,False,Routine sample
+1989-07-26 10:00,0.35,False,Routine sample
+1989-08-08 10:35,0.16,False,Routine sample
+1989-08-29 12:30,0.39,False,Routine sample
+1989-08-29 12:31,0.43,False,Routine sample
+1989-09-06 13:35,0.28,False,Routine sample
+1989-09-17 16:00,0.47,False,Routine sample
+1989-09-18 11:00,0.36,False,Routine sample
+1989-09-20 13:00,0.33,False,Routine sample
+1989-09-26 10:30,0.27,False,Routine sample
+1989-09-27 10:30,0.26,False,Routine sample
+1989-09-28 11:00,0.34,False,Routine sample
+1989-10-02 11:30,0.23,False,Routine sample
+1989-10-02 11:31,0.29,False,Routine sample
+1989-10-03 11:00,0.32,False,Routine sample
+1989-10-04 10:00,0.31,False,Routine sample
+1989-10-19 12:00,0.24,False,Routine sample
+1989-10-21 12:00,0.28,False,Routine sample
+1989-10-22 09:00,0.23,False,Routine sample
+1989-10-26 10:30,0.34,False,Routine sample
+1989-11-18 10:30,0.31,False,Routine sample
+1989-11-28 12:30,0.25,False,Routine sample
+1989-11-28 12:31,0.27,False,Routine sample
+1989-12-26 11:00,0.31,False,Routine sample
+1990-01-02 09:30,0.42,False,Routine sample
+1990-01-04 09:00,0.45,False,Routine sample
+1990-01-05 12:30,0.44,False,Routine sample
+1990-01-30 10:00,0.38,False,Routine sample
+1990-01-30 10:01,0.34,False,Routine sample
+1990-02-06 11:00,0.33,False,Routine sample
+1990-02-07 10:00,0.38,False,Routine sample
+1990-02-13 14:00,0.34,False,Routine sample
+1990-02-26 10:30,0.29,False,Routine sample
+1990-02-26 10:31,0.29,False,Routine sample
+1990-03-19 12:00,0.31,False,Routine sample
+1990-03-28 10:00,0.27,False,Routine sample
+1990-04-25 09:30,0.2,False,Routine sample
+1990-04-25 09:31,0.31,False,Routine sample
+1990-05-11 08:31,0.39,False,Routine sample
+1990-05-12 07:16,0.47,False,Routine sample
+1990-05-13 14:01,0.41,False,Routine sample
+1990-05-23 11:45,0.38,False,Routine sample
+1990-05-24 09:31,0.43,False,Routine sample
+1990-05-25 10:01,0.37,False,Routine sample
+1990-05-27 13:01,0.36,False,Routine sample
+1990-05-28 11:01,0.33,False,Routine sample
+1990-05-29 13:01,0.36,False,Routine sample
+1990-05-30 13:31,0.32,False,Routine sample
+1990-05-31 09:31,0.36,False,Routine sample
+1990-06-01 10:11,0.34,False,Routine sample
+1990-06-02 08:01,0.34,False,Routine sample
+1990-06-03 08:16,0.4,False,Routine sample
+1990-06-27 09:30,0.2,False,Routine sample
+1990-06-27 09:31,0.16,False,Routine sample
+1990-07-10 14:25,0.29,False,Routine sample
+1990-07-16 09:30,0.48,False,Routine sample
+1990-07-25 10:01,0.64,False,Routine sample
+1990-08-07 12:05,0.04,True,Routine sample
+1990-08-29 12:01,0.33,False,Routine sample
+1990-09-06 13:30,0.06,False,Routine sample
+1990-09-26 10:01,0.07,False,Routine sample
+1990-10-09 15:10,0.06,False,Routine sample
+1990-10-14 13:00,0.41,False,Routine sample
+1990-10-15 10:15,0.38,False,Routine sample
+1990-10-19 11:30,0.56,False,Routine sample
+1990-10-20 14:00,0.45,False,Routine sample
+1990-10-21 08:30,0.42,False,Routine sample
+1990-10-23 14:01,0.36,False,Routine sample
+1990-10-24 13:01,0.32,False,Routine sample
+1990-10-25 10:01,0.32,False,Routine sample
+1990-10-26 11:01,0.32,False,Routine sample
+1990-11-07 15:20,0.48,False,Routine sample
+1990-11-29 12:30,0.2,False,Routine sample
+1990-11-29 12:31,0.15,False,Routine sample
+1990-12-05 09:30,0.27,False,Routine sample
+1990-12-21 10:31,0.24,False,Routine sample
+1990-12-31 13:36,0.3,False,Routine sample
+1991-01-02 13:01,0.28,False,Routine sample
+1991-01-03 10:30,0.3,False,Routine sample
+1991-01-03 10:31,0.3,False,Routine sample
+1991-01-14 12:01,0.31,False,Routine sample
+1991-01-16 09:30,0.18,False,Routine sample
+1991-01-18 08:30,0.53,False,Routine sample
+1991-01-20 15:45,0.36,False,Routine sample
+1991-01-29 09:30,0.5,False,Routine sample
+1991-01-29 09:31,0.52,False,Routine sample
+1991-02-28 10:00,0.21,False,Routine sample
+1991-02-28 10:01,0.25,False,Routine sample
+1991-03-04 13:01,0.1,False,Routine sample
+1991-03-05 09:30,0.25,False,Flood
+1991-03-05 09:31,0.25,False,Routine sample
+1991-03-06 09:01,0.29,False,Routine sample
+1991-03-07 10:31,0.3,False,Routine sample
+1991-03-08 11:00,1.04,False,Flood
+1991-03-08 11:01,1.05,False,Routine sample
+1991-03-10 14:01,0.38,False,Routine sample
+1991-03-26 10:01,0.24,False,Routine sample
+1991-04-01 10:00,0.23,False,Routine sample
+1991-04-01 10:01,0.25,False,Routine sample
+1991-04-03 10:01,0.34,False,Routine sample
+1991-04-05 10:00,0.27,False,Routine sample
+1991-04-25 09:30,0.16,False,Routine sample
+1991-04-25 09:31,0.18,False,Routine sample
+1991-05-30 09:31,0.4,False,Routine sample
+1991-06-13 13:35,0.21,False,Routine sample
+1991-06-19 10:31,0.34,False,Routine sample
+1991-06-24 10:01,0.34,False,Routine sample
+1991-06-25 09:01,0.35,False,Routine sample
+1991-06-27 09:30,0.46,False,Routine sample
+1991-06-27 09:31,0.48,False,Routine sample
+1991-07-16 13:20,0.29,False,Routine sample
+1991-07-30 11:31,0.25,False,Routine sample
+1991-08-22 10:00,0.09,False,Routine sample
+1991-08-22 10:01,0.09,False,Routine sample
+1991-09-12 15:00,0.06,False,Routine sample
+1991-09-26 10:01,0.09,False,Routine sample
+1991-10-10 15:30,0.04,True,Routine sample
+1991-10-30 12:01,0.06,False,Routine sample
+1991-11-18 15:32,0.21,False,Routine sample
+1991-11-26 10:00,0.21,False,Routine sample
+1991-11-26 10:01,0.2,False,Routine sample
+1991-12-04 09:01,0.2,False,Routine sample
+1991-12-05 09:00,0.23,False,Routine sample
+1991-12-06 09:01,0.3,False,Routine sample
+1991-12-11 15:45,0.42,False,Routine sample
+1991-12-30 13:01,0.18,False,Routine sample
+1991-12-31 10:01,0.1,False,Routine sample
+1992-01-05 12:01,0.41,False,Routine sample
+1992-01-06 13:01,0.37,False,Routine sample
+1992-01-07 14:01,0.36,False,Routine sample
+1992-01-08 14:01,0.39,False,Routine sample
+1992-01-29 09:00,0.29,False,Routine sample
+1992-01-29 09:01,0.3,False,Routine sample
+1992-02-10 16:00,0.13,False,Routine sample
+1992-02-18 09:01,0.2,False,Routine sample
+1992-02-19 08:31,0.16,False,Routine sample
+1992-02-26 12:00,0.27,False,Routine sample
+1992-02-26 12:01,0.27,False,Routine sample
+1992-02-27 08:31,0.28,False,Routine sample
+1992-02-28 12:31,0.33,False,Routine sample
+1992-02-29 13:31,0.38,False,Routine sample
+1992-03-02 10:01,0.43,False,Routine sample
+1992-03-04 10:31,0.44,False,Routine sample
+1992-03-30 12:00,0.24,False,Routine sample
+1992-04-23 12:01,0.36,False,Routine sample
+1992-04-24 10:01,0.35,False,Routine sample
+1992-04-26 12:01,0.46,False,Routine sample
+1992-04-27 10:35,0.46,False,Routine sample
+1992-04-28 10:01,0.49,False,Flood
+1992-04-30 10:00,0.43,False,Routine sample
+1992-04-30 10:01,0.44,False,Routine sample
+1992-05-20 11:01,0.3,False,Routine sample
+1992-06-06 09:00,0.28,False,Routine sample
+1992-06-08 09:00,0.27,False,Routine sample
+1992-06-09 09:00,0.28,False,Routine sample
+1992-06-24 09:00,0.26,False,Routine sample
+1992-06-24 09:01,0.23,False,Routine sample
+1992-09-03 09:30,0.091,False,Routine sample
+1992-09-15 15:45,0.2,False,Routine sample
+1992-09-29 09:30,0.22,False,Routine sample
+1992-10-28 10:01,0.11,False,Routine sample
+1992-11-02 13:45,0.12,False,Routine sample
+1992-11-14 09:00,0.38,False,Routine sample
+1992-11-15 09:00,0.4,False,Routine sample
+1992-11-23 10:00,0.4,False,Routine sample
+1992-11-23 10:01,0.37,False,Routine sample
+1992-11-25 09:01,0.28,False,Routine sample
+1992-11-27 11:00,0.32,False,Routine sample
+1992-12-11 10:01,0.35,False,Routine sample
+1992-12-12 11:01,0.36,False,Routine sample
+1992-12-14 09:30,0.4,False,Routine sample
+1992-12-14 09:31,0.42,False,Routine sample
+1992-12-29 08:00,0.3,False,Routine sample
+1993-01-06 09:30,0.26,False,Routine sample
+1993-01-06 09:31,0.25,False,Routine sample
+1993-01-11 09:30,0.28,False,Routine sample
+1993-01-12 10:00,0.3,False,Routine sample
+1993-01-28 09:00,0.32,False,Routine sample
+1993-01-28 09:01,0.34,False,Routine sample
+1993-02-23 10:01,0.23,False,Routine sample
+1993-02-24 11:01,0.23,False,Routine sample
+1993-02-25 08:30,0.31,False,Routine sample
+1993-02-25 08:31,0.29,False,Routine sample
+1993-03-07 09:00,0.31,False,Routine sample
+1993-03-09 14:00,0.44,False,Routine sample
+1993-03-11 10:30,0.48,False,Routine sample
+1993-03-31 12:00,0.33,False,Routine sample
+1993-04-02 08:00,0.34,False,Routine sample
+1993-04-05 09:00,0.31,False,Routine sample
+1993-04-20 08:30,0.25,False,Routine sample
+1993-04-21 09:00,0.3,False,Routine sample
+1993-04-21 09:01,0.31,False,Routine sample
+1993-05-20 10:00,0.32,False,Routine sample
+1993-05-20 10:01,0.35,False,Routine sample
+1993-05-27 10:00,0.26,False,Routine sample
+1993-06-29 08:00,0.11,False,Routine sample
+1993-06-29 08:01,0.12,False,Routine sample
+1993-07-06 09:00,0.38,False,Routine sample
+1993-07-06 09:01,0.34,False,Routine sample
+1993-07-07 14:00,0.34,False,Routine sample
+1993-07-22 08:00,0.08,False,Routine sample
+1993-08-04 14:45,0.05,False,Routine sample
+1993-08-30 11:00,0.05,True,Routine sample
+1993-08-30 11:01,0.04,True,Routine sample
+1993-09-02 15:00,0.21,False,Routine sample
+1993-09-29 12:00,0.21,False,Routine sample
+1993-10-05 15:45,0.04,True,Routine sample
+1993-10-27 09:00,0.04,True,Routine sample
+1993-11-17 14:30,0.04,True,Routine sample
+1993-11-28 15:00,0.18,False,Routine sample
+1993-11-29 09:30,0.25,False,Routine sample
+1993-12-02 09:00,0.25,False,Routine sample
+1993-12-02 09:01,0.22,False,Routine sample
+1993-12-06 12:00,0.38,False,Routine sample
+1993-12-09 09:00,0.33,False,Routine sample
+1994-01-05 10:30,0.32,False,Routine sample
+1994-01-26 10:00,0.44,False,Routine sample
+1994-01-26 10:01,0.45,False,Routine sample
+1994-01-29 09:00,0.383,False,Routine sample
+1994-01-31 09:00,0.281,False,Routine sample
+1994-02-02 12:30,0.354,False,Routine sample
+1994-02-03 12:30,0.303,False,Routine sample
+1994-02-15 08:30,0.376,False,Routine sample
+1994-02-16 10:30,0.366,False,Routine sample
+1994-02-19 08:00,0.31,False,Routine sample
+1994-02-24 09:31,0.262,False,Routine sample
+1994-02-26 11:00,0.305,False,Routine sample
+1994-02-28 09:30,0.367,False,Routine sample
+1994-03-03 09:30,0.272,False,Routine sample
+1994-03-05 09:00,0.337,False,Routine sample
+1994-03-10 10:00,0.341,False,Routine sample
+1994-03-12 10:00,0.357,False,Routine sample
+1994-03-15 10:00,0.35,False,Routine sample
+1994-03-15 10:01,0.343,False,Routine sample
+1994-03-28 09:45,0.193,False,Routine sample
+1994-03-29 09:00,0.225,False,Routine sample
+1994-04-01 08:45,0.272,False,Routine sample
+1994-04-02 09:30,0.309,False,Routine sample
+1994-04-05 10:00,0.34,False,Routine sample
+1994-04-27 11:00,0.13,False,Routine sample
+1994-04-27 11:01,0.077,False,Routine sample
+1994-05-17 08:45,0.194,False,Routine sample
+1994-05-23 15:25,0.029,False,Routine sample
+1994-06-09 15:50,0.041,False,Routine sample
+1994-06-29 09:00,0.36,False,Routine sample
+1994-06-29 09:01,0.368,False,Routine sample
+1994-07-07 15:30,0.082,False,Routine sample
+1994-07-27 12:00,0.54,False,Routine sample
+1994-08-11 15:41,0.125,False,Routine sample
+1994-08-29 09:30,0.18,False,Routine sample
+1994-08-29 09:31,0.204,False,Routine sample
+1994-09-08 15:38,0.12,False,Routine sample
+1994-10-17 14:34,0.232,False,Routine sample
+1994-10-26 10:30,0.11,False,Routine sample
+1994-11-29 09:30,0.14,False,Routine sample
+1994-11-29 09:31,0.149,False,Routine sample
+1994-11-30 14:31,0.08,False,Routine sample
+1994-12-28 09:00,0.091,False,Routine sample
+1995-01-17 10:00,0.277,False,Routine sample
+1995-01-19 09:30,0.379,False,Routine sample
+1995-02-01 09:30,0.39,False,Routine sample
+1995-02-01 09:31,0.401,False,Routine sample
+1995-02-22 09:00,0.29,False,Routine sample
+1995-02-22 09:01,0.295,False,Routine sample
+1995-03-10 09:00,0.186,False,Routine sample
+1995-03-11 12:00,0.231,False,Routine sample
+1995-03-12 08:30,0.176,False,Routine sample
+1995-04-04 09:30,0.051,False,Routine sample
+1995-04-18 14:26,0.125,False,Routine sample
+1995-04-24 10:00,0.22,False,Routine sample
+1995-04-24 10:01,0.207,False,Routine sample
+1995-05-12 11:00,0.266,False,Routine sample
+1995-06-14 09:46,0.258,False,Routine sample
+1995-06-15 09:10,0.325,False,Routine sample
+1995-06-23 14:45,0.331,False,Routine sample
+1995-06-24 09:30,0.216,False,Routine sample
+1995-06-25 08:30,0.255,False,Routine sample
+1995-06-28 10:00,0.2,False,Routine sample
+1995-06-28 10:01,0.236,False,Routine sample
+1995-06-29 09:15,0.285,False,Routine sample
+1995-06-30 09:15,0.276,False,Routine sample
+1995-07-11 12:00,0.366,False,Routine sample
+1995-07-24 09:00,0.056,False,Routine sample
+1995-08-16 10:00,0.14,False,Routine sample
+1995-08-16 10:01,0.096,False,Routine sample
+1995-09-28 10:30,0.292,False,Routine sample
+1995-10-07 09:00,0.24,False,Routine sample
+1995-10-22 09:00,0.334,False,Routine sample
+1995-10-26 09:30,0.306,False,Routine sample
+1995-11-13 11:30,0.325,False,Routine sample
+1995-11-20 09:30,0.284,False,Routine sample
+1996-01-20 10:10,0.385,False,Routine sample
+1996-01-22 11:30,0.515,False,Routine sample
+1996-02-11 09:00,0.509,False,Routine sample
+1996-02-22 09:30,0.379,False,Routine sample
+1996-03-08 10:00,0.232,False,Routine sample
+1996-03-20 09:30,0.184,False,Routine sample
+1996-03-22 08:30,0.293,False,Routine sample
+1996-03-23 10:30,0.286,False,Flood
+1996-03-28 10:00,0.261,False,Routine sample
+1996-03-29 10:00,0.247,False,Flood
+1996-03-31 09:30,0.298,False,Flood
+1996-04-04 10:00,0.289,False,Flood
+1996-04-24 10:30,0.031,False,Routine sample
+1996-05-18 10:05,0.291,False,Flood
+1996-05-29 10:00,0.355,False,Routine sample
+1996-06-11 10:30,0.305,False,Routine sample
+1996-06-13 09:00,0.317,False,Routine sample
+1996-06-28 09:30,0.32,False,Routine sample
+1996-07-23 14:22,0.08,False,Routine sample
+1996-07-30 09:00,0.159,False,Routine sample
+1996-08-15 10:00,0.319,False,Routine sample
+1996-08-20 13:31,0.3,False,Routine sample
+1996-08-28 10:30,0.078,False,Routine sample
+1996-09-05 10:00,0.207,False,Routine sample
+1996-09-07 08:25,0.205,False,Flood
+1996-09-07 11:15,0.217,False,Flood
+1996-09-07 14:15,0.215,False,Flood
+1996-09-07 17:00,0.222,False,Flood
+1996-09-08 10:00,0.255,False,Flood
+1996-09-08 17:00,0.242,False,Flood
+1996-09-09 10:45,0.242,False,Flood
+1996-09-10 10:30,0.298,False,Flood
+1996-09-23 10:30,0.318,False,Routine sample
+1996-10-09 11:15,0.163,False,Routine sample
+1996-11-10 10:15,0.167,False,Storm
+1996-11-26 09:45,0.286,False,Routine sample
+1996-12-30 09:30,0.41,False,Routine sample
+1997-01-26 09:30,0.324,False,Routine sample
+1997-01-27 10:30,0.285,False,Routine sample
+1997-01-31 09:00,0.344,False,Routine sample
+1997-02-16 09:30,0.276,False,Storm
+1997-02-21 11:00,0.233,False,Routine sample
+1997-03-05 10:30,0.301,False,Storm
+1997-03-14 07:50,0.319,False,Routine sample
+1997-04-07 08:30,0.054,False,Routine sample
+1997-06-04 10:00,0.344,False,Storm
+1997-06-18 08:50,0.163,False,Routine sample
+1997-06-24 13:33,0.06,False,Routine sample
+1997-07-15 10:15,0.026,False,Routine sample
+1997-07-15 13:21,0.02,False,Routine sample
+1997-07-25 11:15,0.216,False,Routine sample
+1997-08-15 09:00,0.059,False,Routine sample
+1997-08-19 14:34,0.04,False,Routine sample
+1997-09-12 10:00,0.192,False,Routine sample
+1997-09-16 09:45,0.262,False,Routine sample
+1997-09-23 12:23,0.2,False,Routine sample
+1997-10-17 10:00,0.045,False,Routine sample
+1997-10-21 13:44,0.07,False,Routine sample
+1997-11-08 13:45,0.209,False,Routine sample
+1997-11-10 08:45,0.247,False,Routine sample
+1997-11-18 14:17,0.2,False,Routine sample
+1997-12-10 13:33,0.05,False,Routine sample
+1997-12-23 09:00,0.11,False,Routine sample
+1998-01-09 11:00,0.249,False,Routine sample
+1998-01-11 09:25,0.375,False,Routine sample
+1998-01-13 12:30,0.51,False,Routine sample
+1998-01-16 09:15,0.368,False,Routine sample
+1998-01-21 14:13,0.4,False,Routine sample
+1998-01-26 10:45,0.36,False,Routine sample
+1998-01-29 10:15,0.222,False,Flood
+1998-01-30 09:30,0.294,False,Flood
+1998-02-05 10:00,0.272,False,Flood
+1998-02-06 10:30,0.268,False,Flood
+1998-02-12 08:30,0.397,False,Routine sample
+1998-02-18 14:14,0.2,False,Routine sample
+1998-03-03 12:30,0.334,False,Routine sample
+1998-03-17 13:53,0.2,False,Routine sample
+1998-03-22 10:00,0.218,False,Flood
+1998-04-03 09:30,0.23,False,Routine sample
+1998-04-21 09:15,0.203,False,Storm
+1998-04-21 13:50,0.2,False,Routine sample
+1998-05-05 09:15,0.216,False,Routine sample
+1998-05-06 09:15,0.213,False,Routine sample
+1998-05-19 14:29,0.3,False,Routine sample
+1998-06-16 09:30,0.251,False,Storm
+1998-06-23 14:31,0.3,False,Routine sample
+1998-07-21 14:45,0.05,False,Routine sample
+1998-08-04 09:30,0.116,False,Routine sample
+1998-08-18 13:39,0.1,False,Routine sample
+1998-09-08 11:00,0.027,False,Routine sample
+1998-09-22 13:51,0.03,False,Routine sample
+1998-10-01 12:15,0.015,False,Routine sample
+1998-10-20 13:59,0.03,False,Routine sample
+1998-11-05 10:30,0.147,False,Routine sample
+1998-11-18 13:33,0.008,False,Routine sample
+1998-12-02 11:30,0.018,False,Routine sample
+1998-12-15 14:14,0.05,False,Routine sample
+1999-01-04 10:00,0.512,False,Storm
+1999-01-08 09:00,0.243,False,Routine sample
+1999-01-25 10:00,0.366,False,Storm
+1999-01-26 10:00,0.443,False,Storm
+1999-02-11 09:15,0.274,False,Routine sample
+1999-02-19 11:15,0.19,False,Storm
+1999-03-10 10:00,0.052,False,Routine sample
+1999-03-17 09:00,0.24,False,Storm
+1999-03-20 08:00,0.272,False,Storm
+1999-04-20 14:14,0.049,False,Routine sample
+1999-05-04 10:30,0.039,False,Routine sample
+1999-05-15 09:15,0.279,False,Storm
+1999-05-17 09:00,0.333,False,Storm
+1999-06-11 10:00,0.018,False,Routine sample
+1999-06-22 13:33,0.054,False,Routine sample
+1999-07-06 11:00,0.052,False,Routine sample
+1999-08-03 10:45,0.021,False,Spill
+1999-08-17 14:22,0.31,False,Routine sample
+1999-08-28 08:00,0.086,False,Storm
+1999-09-06 10:15,0.163,False,Storm
+1999-09-10 08:45,0.31,False,Routine sample
+1999-09-17 08:45,0.255,False,Storm
+1999-09-21 14:42,0.288,False,Routine sample
+1999-10-01 10:00,0.324,False,Storm
+1999-10-05 08:30,0.418,False,Routine sample
+1999-11-03 10:30,0.114,False,Storm
+1999-11-05 13:15,0.047,False,Routine sample
+1999-11-09 10:15,0.046,False,Routine sample
+1999-12-15 09:00,0.215,False,Storm
+2000-01-06 10:30,0.206,False,Routine sample
+2000-02-07 13:00,0.118,False,Routine sample
+2000-02-17 12:15,0.07,False,Storm
+2000-02-22 10:15,0.269,False,Storm
+2000-03-17 11:15,0.22,False,Storm
+2000-03-24 08:30,0.184,False,Storm
+2000-04-14 10:30,0.086,False,Routine sample
+2000-04-20 09:45,0.204,False,Storm
+2000-05-09 10:00,0.163,False,Routine sample
+2000-05-23 09:30,0.226,False,Storm
+2000-06-07 10:45,0.283,False,Routine sample
+2000-07-03 10:00,0.269,False,Routine sample
+2000-07-18 14:22,0.048,False,Routine sample
+2000-08-07 12:30,0.259,False,Routine sample
+2000-08-22 14:31,0.299,False,Routine sample
+2000-08-30 10:30,0.05,False,Storm
+2000-09-05 10:00,0.321,False,Storm
+2000-09-08 08:45,0.384,False,Routine sample
+2000-09-21 12:00,0.183,False,Storm
+2000-10-10 12:30,0.043,False,Routine sample
+2000-10-24 14:04,0.02,False,Routine sample
+2000-11-09 09:45,0.006,False,Routine sample
+2000-11-28 14:57,0.158,False,Routine sample
+2000-12-06 10:00,0.042,False,Routine sample
+2000-12-18 09:00,0.131,False,Storm
+2001-02-07 09:30,0.069,False,Routine sample
+2001-03-22 09:15,0.259,False,Storm
+2001-03-30 10:15,0.263,False,Storm
+2001-04-11 08:15,0.293,False,Routine sample
+2001-05-02 08:30,0.006,False,Routine sample
+2001-05-24 09:00,0.349,False,Storm
+2001-05-29 09:15,0.273,False,Storm
+2001-06-05 08:45,0.311,False,Routine sample
+2001-07-09 08:30,0.033,False,Routine sample
+2001-07-23 08:15,0.022,False,Routine sample
+2001-07-31 09:30,0.282,False,Storm
+2001-08-09 08:00,0.038,False,Routine sample
+2001-08-22 08:45,0.042,False,Routine sample
+2001-09-05 07:45,0.037,False,Routine sample
+2001-09-17 08:30,0.047,False,Routine sample
+2001-10-03 08:15,0.013,False,Routine sample
+2001-10-22 08:00,0.01,False,Routine sample
+2001-11-06 08:30,0.011,False,Routine sample
+2001-11-26 10:30,0.076,False,Routine sample
+2001-12-03 09:00,0.026,False,Routine sample
+2001-12-13 12:00,0.167,False,Storm
+2002-01-07 09:45,0.189,False,Routine sample
+2002-01-17 08:45,0.182,False,Routine sample
+2002-02-06 13:30,0.077,False,Routine sample
+2002-02-19 09:45,0.072,False,Routine sample
+2002-03-05 10:15,0.124,False,Storm
+2002-03-13 10:30,0.06,False,Routine sample
+2002-03-19 09:45,0.054,False,Storm
+2002-04-10 09:45,0.038,False,Routine sample
+2002-04-30 08:30,0.296,False,Routine sample
+2002-05-01 09:30,0.297,False,Storm
+2002-05-06 10:15,0.262,False,Storm
+2002-05-14 08:45,0.289,False,Routine sample
+2002-05-29 08:15,0.031,False,Routine sample
+2002-06-05 10:45,0.012,False,Routine sample
+2002-06-17 10:00,0.021,False,Routine sample
+2002-07-18 10:45,0.047,False,Routine sample
+2002-07-23 10:45,0.005,False,Routine sample
+2002-08-05 08:30,0.016,False,Routine sample
+2002-08-19 14:00,0.004,True,Routine sample
+2002-09-12 09:00,0.009,False,Routine sample
+2002-09-26 11:10,0.004,True,Routine sample
+2002-10-01 09:30,0.065,False,Storm
+2002-10-08 09:40,0.006,False,Routine sample
+2002-10-21 08:30,0.108,False,Routine sample
+2002-10-30 10:15,0.164,False,Storm
+2002-11-01 12:45,0.351,False,Storm
+2002-11-05 09:00,0.3,False,Routine sample
+2002-11-13 10:45,0.319,False,Storm
+2002-11-20 09:45,0.892,False,Storm
+2002-12-02 09:15,0.445,False,Routine sample
+2002-12-16 10:15,0.325,False,Storm
+2002-12-30 10:15,0.385,False,Routine sample
+2003-01-21 08:15,0.372,False,Routine sample
+2003-02-04 10:00,0.294,False,Routine sample
+2003-02-19 10:30,0.203,False,Storm
+2003-02-23 14:15,0.347,False,Storm
+2003-02-24 13:45,0.403,False,Storm
+2003-02-27 10:30,0.604,False,Storm
+2003-03-04 09:45,0.576,False,Storm
+2003-03-12 10:30,0.442,False,Routine sample
+2003-03-21 14:00,0.28,False,Storm
+2003-04-24 10:15,0.31,False,Routine sample
+2003-05-27 13:45,0.246,False,Storm
+2003-06-10 11:00,0.268,False,Storm
+2003-07-15 10:30,0.079,False,Routine sample
+2003-08-26 10:15,0.117,False,Routine sample
+2003-09-19 12:00,0.268,False,Storm
+2003-09-25 12:30,0.35,False,Storm
+2003-10-21 11:00,0.129,False,Routine sample
+2003-11-18 12:00,0.31,False,Routine sample
+2003-11-21 14:00,0.306,False,Storm
+2003-12-11 14:15,0.364,False,Storm
+2003-12-18 10:45,0.37,False,Storm
+2004-01-20 11:15,0.28,False,Routine sample
+2004-02-07 10:15,0.372,False,Storm
+2004-02-24 10:15,0.316,False,Routine sample
+2004-03-17 11:00,0.101,False,Storm
+2004-03-23 13:15,0.09,False,Routine sample
+2004-04-13 14:45,0.29,False,Storm
+2004-04-16 11:30,0.348,False,Storm
+2004-05-18 12:30,0.068,False,Routine sample
+2004-06-15 15:00,0.35,False,Routine sample
+2004-06-17 13:00,0.293,False,Storm
+2004-07-06 12:00,0.149,False,Storm
+2004-07-20 14:00,0.209,False,Routine sample
+2004-08-17 10:00,0.216,False,Routine sample
+2004-09-10 10:30,0.277,False,Storm
+2004-09-29 15:00,0.256,False,Storm
+2004-11-15 12:15,0.282,False,Storm
+2004-12-03 11:45,0.304,False,Storm
+2004-12-16 10:15,0.341,False,Routine sample
+2005-01-15 12:30,0.336,False,Storm
+2005-01-25 10:45,0.454,False,Routine sample
+2005-02-15 10:30,0.317,False,Routine sample
+2005-03-22 10:15,0.111,False,Routine sample
+2005-03-29 11:00,0.277,False,Storm
+2005-05-25 10:45,0.252,False,Routine sample
+2005-06-21 10:15,0.236,False,Routine sample
+2005-07-20 12:30,0.298,False,Routine sample
+2005-08-23 10:00,0.123,False,Routine sample
+2005-09-20 09:30,0.08,False,Routine sample
+2005-10-09 13:45,0.41,False,Storm
+2005-10-18 09:15,0.44,False,Routine sample
+2005-12-01 10:45,0.38,False,Storm
+2005-12-13 11:15,0.55,False,Routine sample
+2006-01-17 10:15,0.3,False,Routine sample
+2006-01-20 11:45,0.39,False,Storm
+2006-02-21 13:15,0.1,False,Routine sample
+2006-03-20 10:30,0.03,False,Routine sample
+2006-04-04 11:15,0.08,False,Routine sample
+2006-04-17 10:30,0.31,False,Routine sample
+2006-05-03 11:00,0.23,False,Routine sample
+2006-05-15 09:30,0.14,False,Routine sample
+2006-06-06 10:45,0.09,False,Routine sample
+2006-06-15 11:15,0.39,False,Routine sample
+2006-07-10 15:30,0.37,False,Routine sample
+2006-07-27 10:45,0.15,False,Routine sample
+2006-08-21 14:00,0.03,False,Routine sample
+2006-09-06 12:00,0.27,False,Storm
+2006-10-23 14:30,0.28,False,Routine sample
+2006-10-30 16:15,0.24,False,Storm
+2006-11-15 14:00,0.21,False,Storm
+2006-12-13 10:00,0.32,False,Routine sample
+2007-01-09 11:45,0.24,False,Storm
+2007-01-22 13:45,0.37,False,Routine sample
+2007-02-20 10:15,0.42,False,Routine sample
+2007-03-03 13:45,0.28,False,Storm
+2007-03-17 13:45,0.25,False,Storm
+2007-03-22 13:15,0.35,False,Routine sample
+2007-04-17 15:00,0.2,False,Storm
+2007-05-22 09:30,0.05,False,Routine sample
+2007-06-18 09:45,0.13,False,Routine sample
+2007-07-23 13:15,0.04,False,Routine sample
+2007-08-20 10:30,0.192,False,Routine sample
+2007-09-25 15:45,0.014,False,Routine sample
+2007-10-22 15:45,0.105,False,Routine sample
+2007-10-29 10:45,0.337,False,Storm
+2007-12-10 11:00,0.112,False,Routine sample
+2008-02-04 11:00,0.23,False,Storm
+2008-03-09 10:30,0.224,False,Storm
+2008-03-12 09:45,0.301,False,Storm
+2008-03-18 09:30,0.223,False,Routine sample
+2008-04-06 10:30,0.145,False,Storm
+2008-04-07 16:00,0.162,False,Storm
+2008-04-15 10:00,0.256,False,Routine sample
+2008-05-01 12:30,0.231,False,Storm
+2008-05-13 10:15,0.212,False,Storm
+2008-06-17 09:00,0.078,False,Routine sample
+2008-07-15 14:45,0.056,False,Routine sample
+2008-08-29 13:15,0.734,False,Storm
+2008-10-21 11:30,0.07,False,Routine sample
+2008-11-18 15:30,0.062,False,Storm
+2008-12-09 09:15,0.16,False,Routine sample
+2008-12-13 12:00,0.329,False,Storm
+2008-12-15 09:00,0.291,False,Storm
+2009-01-09 08:45,0.274,False,Storm
+2009-03-17 13:00,0.164,False,Routine sample
+2009-03-19 13:00,0.196,False,Storm
+2009-03-31 10:45,0.154,False,Storm
+2009-04-06 11:45,0.233,False,Storm
+2009-05-06 10:00,0.233,False,Storm
+2009-05-19 09:00,0.266,False,Storm
+2009-08-18 09:45,0.024,False,Routine sample
+2009-09-15 09:45,0.034,False,Routine sample
+2009-09-29 08:15,0.183,False,Storm
+2009-11-03 10:15,0.177,False,Storm
+2009-11-13 12:45,0.293,False,Storm
+2009-11-16 13:00,0.337,False,Storm
+2009-12-08 10:00,0.294,False,Storm
+2009-12-11 10:30,0.286,False,Storm
+2010-01-05 08:45,0.442,False,Routine sample
+2010-01-26 16:30,0.317,False,Storm
+2010-02-23 09:45,0.335,False,Routine sample
+2010-03-02 09:15,0.29,False,Routine sample
+2010-04-06 10:30,0.237,False,Routine sample
+2010-05-04 09:00,0.085,False,Routine sample
+2010-05-20 12:00,0.313,False,Storm
+2010-06-01 11:45,0.189,False,Routine sample
+2010-07-07 10:15,0.004,False,Routine sample
+2010-08-03 09:00,0.02,False,Routine sample
+2010-09-08 09:15,0.005,False,Routine sample
+2010-09-22 09:30,0.048,False,Routine sample
+2010-09-29 10:15,0.162,False,Storm
+2010-10-04 10:45,0.41,False,Storm
+2010-10-29 09:30,0.104,False,Storm
+2010-11-02 10:00,0.059,False,Routine sample
+2010-11-18 10:30,0.104,False,Storm
+2010-12-02 13:30,0.243,False,Storm
+2011-01-04 10:45,0.344,False,Routine sample
+2011-02-01 09:15,0.101,False,Routine sample
+2011-03-01 10:45,0.2,False,Storm
+2011-03-08 09:45,0.297,False,Storm
+2011-03-11 13:15,0.398,False,Storm
+2011-04-05 10:30,0.159,False,Routine sample
+2011-05-03 09:45,0.282,False,Routine sample
+2011-06-07 09:15,0.004,True,Routine sample
+2011-07-06 11:00,0.073,False,Routine sample
+2011-09-07 09:45,0.296,False,Storm
+2011-09-08 09:15,0.27,False,Storm
+2011-10-04 09:30,0.032,False,Routine sample
+2011-10-14 09:00,0.226,False,Storm
+2011-11-29 10:30,0.095,False,Routine sample
+2011-12-01 16:00,0.149,False,Storm
+2011-12-02 11:00,0.212,False,Storm
+2011-12-09 10:30,0.321,False,Storm
+2012-02-09 09:15,0.19,False,Routine sample
+2012-03-02 09:30,0.2,False,Storm
+2012-03-13 09:00,0.238,False,Storm
+2012-04-03 09:15,0.215,False,Routine sample
+2012-05-01 10:00,0.21,False,Storm
+2012-05-17 09:45,0.233,False,Storm
+2012-06-05 09:45,0.137,False,Routine sample
+2012-06-14 13:00,0.049,False,Storm
+2012-07-10 09:45,0.008,False,Routine sample
+2012-08-07 09:45,0.044,False,Routine sample
+2012-08-27 09:15,0.164,False,Storm
+2012-09-05 10:00,0.065,False,Routine sample
+2012-09-21 11:15,0.172,False,Storm
+2012-11-06 09:30,0.043,False,Routine sample
+2012-12-04 11:00,0.021,False,Routine sample
+2013-01-08 09:30,0.043,False,Routine sample
+2013-01-17 09:15,0.214,False,Storm
+2013-02-01 10:00,0.384,False,Storm
+2013-02-05 09:30,0.541,False,Storm
+2013-02-28 10:15,0.302,False,Storm
+2013-03-05 10:15,0.253,False,Routine sample
+2013-03-14 10:00,0.218,False,Storm
+2013-04-02 09:15,0.164,False,Storm
+2013-05-06 13:00,0.095,False,Routine sample
+2013-05-09 14:00,0.22,False,Storm
+2013-06-04 09:15,0.046,False,Routine sample
+2013-07-02 10:00,0.206,False,Storm
+2013-08-06 10:00,0.034,False,Routine sample
+2013-08-19 09:30,0.117,False,Storm
+2013-09-04 10:00,0.086,False,Routine sample
+2013-10-01 08:45,0.022,False,Routine sample
+2013-11-05 10:00,0.005,False,Routine sample
+2013-12-02 10:30,0.277,False,Storm
+2013-12-09 11:15,0.361,False,Storm
+2013-12-10 10:00,0.357,False,Storm
+2014-01-08 09:45,0.429,False,Routine sample
+2014-01-13 12:45,0.434,False,Storm
+2014-02-04 09:45,0.368,False,Storm
+2014-02-06 11:45,0.367,False,Storm
+2014-03-12 09:00,0.266,False,Routine sample
+2014-04-01 08:45,0.284,False,Storm
+2014-05-01 13:45,0.234,False,Storm
+2014-05-06 10:00,0.305,False,Storm
+2014-06-04 09:45,0.11,False,Routine sample
+2014-07-01 09:45,0.158,False,Routine sample
+2014-07-29 11:30,0.049,False,Routine sample
+2014-07-29 11:35,0.033,False,Routine sample
+2014-07-29 11:40,0.034,False,Routine sample
+2014-07-29 11:45,0.049,False,Routine sample
+2014-07-29 11:50,0.05,False,Routine sample
+2014-07-29 11:55,0.073,False,Routine sample
+2014-07-29 12:00,0.08,False,Routine sample
+2014-08-04 13:15,0.031,False,Routine sample
+2014-08-04 13:20,0.018,False,Routine sample
+2014-08-04 13:25,0.01,False,Routine sample
+2014-08-04 13:30,0.028,False,Routine sample
+2014-08-04 13:35,0.024,False,Routine sample
+2014-08-04 13:40,0.047,False,Routine sample
+2014-08-04 13:45,0.052,False,Routine sample
+2014-08-05 10:00,0.028,False,Routine sample
+2014-08-11 13:00,0.011,False,Routine sample
+2014-08-11 13:15,0.004,False,Routine sample
+2014-08-11 13:30,0.002,True,Routine sample
+2014-08-11 13:45,0.002,True,Routine sample
+2014-08-11 13:47,0.003,False,Routine sample
+2014-08-11 14:00,0.002,True,Routine sample
+2014-08-11 14:45,0.002,False,Routine sample
+2014-08-25 11:15,0.078,False,Routine sample
+2014-08-25 12:15,0.195,False,Routine sample
+2014-09-15 10:30,0.023,False,Routine sample
+2014-09-16 10:15,0.016,False,Routine sample
+2014-10-02 11:00,0.024,False,Routine sample
+2014-10-07 10:00,0.013,False,Routine sample
+2014-10-17 09:30,0.202,False,Storm
+2014-10-30 10:30,0.036,False,Routine sample
+2014-11-03 10:45,0.01,False,Routine sample
+2014-11-04 10:00,0.004,False,Routine sample
+2014-11-07 08:45,0.007,False,Routine sample
+2014-12-01 10:00,0.109,False,Storm
+2014-12-02 09:45,0.116,False,Storm
+2014-12-29 09:45,0.098,False,Storm
+2015-01-06 10:00,0.1,False,Routine sample
+2015-01-28 10:00,0.17,False,Storm
+2015-03-03 10:30,0.251,False,Routine sample
+2015-03-06 09:00,0.296,False,Storm
+2015-03-09 09:45,0.376,False,Storm
+2015-04-07 11:45,0.227,False,Storm
+2015-04-23 09:45,0.22,False,Storm
+2015-05-05 10:30,0.2,False,Routine sample
+2015-06-02 09:45,0.122,False,Routine sample
+2015-06-17 09:30,0.056,False,Routine sample
+2015-07-07 09:45,0.281,False,Routine sample
+2015-08-04 08:45,0.002,True,Routine sample
+2015-08-19 16:45,0.024,False,Routine sample
+2015-08-24 11:15,0.104,False,Routine sample
+2015-09-01 09:00,0.021,False,Routine sample
+2015-10-01 10:15,0.441,False,Storm
+2015-10-06 10:15,0.334,False,Routine sample
+2015-10-30 08:15,0.137,False,Storm
+2015-11-03 10:15,0.206,False,Storm
+2015-12-01 09:30,0.243,False,Routine sample
+2015-12-03 09:00,0.303,False,Storm
+2016-01-05 09:45,0.352,False,Routine sample
+2016-02-02 09:30,0.3,False,Storm
+2016-02-05 08:00,0.325,False,Storm
+2016-02-18 09:45,0.468,False,Storm
+2016-03-01 09:45,0.383,False,Storm
+2016-04-05 09:30,0.16,False,Routine sample
+2016-05-03 09:45,0.232,False,Storm
+2016-05-04 07:30,0.257,False,Storm
+2016-06-07 10:45,0.292,False,Storm
+2016-07-05 10:00,0.378,False,Routine sample
+2016-08-02 09:45,0.158,False,Routine sample
+2016-09-06 09:30,0.003,False,Routine sample
+2016-10-03 09:45,0.435,False,Storm
+2016-10-04 10:00,0.431,False,Storm
+2016-11-01 09:00,0.01,True,Routine sample
+2016-12-09 08:15,0.348,False,Storm
+2017-01-03 09:15,0.113,False,Routine sample
+2017-01-05 09:15,0.138,False,Storm
+2017-01-25 09:15,0.312,False,Storm
+2017-02-07 09:30,0.398,False,Routine sample
+2017-03-02 09:30,0.06,False,Routine sample
+2017-04-04 09:00,0.152,False,Storm
+2017-04-26 09:30,0.21,False,Storm
+2017-05-02 09:45,0.282,False,Storm
+2017-05-08 12:30,0.297,False,Storm
+2017-05-15 10:45,0.296,False,Storm
+2017-06-06 10:15,0.321,False,Routine sample
+2017-07-05 09:45,0.016,False,Routine sample
+2017-09-05 10:00,0.012,False,Routine sample
+2017-10-03 09:30,0.002,False,Routine sample
+2017-10-12 09:00,0.014,False,Storm
+2017-10-30 12:30,0.073,False,Storm
+2017-11-01 10:15,0.274,False,Storm
+2017-11-07 09:00,0.171,False,Routine sample
+2017-12-05 09:45,0.012,False,Routine sample
+2018-01-03 10:00,0.082,False,Routine sample
+2018-01-16 10:30,0.181,False,Storm
+2018-02-06 10:15,0.158,False,Storm
+2018-02-13 10:15,0.455,False,Storm
+2018-03-06 09:45,0.204,False,Routine sample
+2018-04-03 10:00,0.123,False,Storm
+2018-04-18 09:30,0.258,False,Storm
+2018-04-27 08:15,0.262,False,Storm
+2018-05-01 10:00,0.268,False,Storm
+2018-05-21 10:45,0.23,False,Storm
+2018-06-05 09:15,0.326,False,Storm
+2018-07-02 09:15,0.202,False,Routine sample
+2018-08-07 09:15,0.27,False,Storm
+2018-09-04 09:30,0.093,False,Routine sample
+2018-09-19 09:15,0.329,False,Storm
+2018-10-02 09:15,0.467,False,Storm
+2018-10-15 09:30,0.358,False,Storm
+2018-11-06 09:00,0.264,False,Storm
+2018-11-16 09:30,0.301,False,Storm
+2018-12-04 10:00,0.396,False,Routine sample
+2019-01-28 09:30,0.385,False,Storm
+2019-02-05 09:30,0.461,False,Storm
+2019-02-26 08:45,0.372,False,Storm
+2019-03-22 08:15,0.291,False,Storm
+2019-04-02 09:30,0.255,False,Storm
+2019-04-22 08:15,0.271,False,Storm
+2019-05-07 08:45,0.244,False,Storm
+2019-06-04 09:15,0.224,False,Routine sample
+2019-06-12 08:30,0.3,False,Storm
+2019-07-02 08:45,0.105,False,Routine sample
+2019-08-06 10:15,0.144,False,Routine sample
+2019-09-03 09:45,0.007,False,Routine sample
+2019-10-01 09:30,0.01,True,Routine sample
+2019-10-23 10:00,0.048,False,Storm
+2019-10-28 11:30,0.22,False,Storm
+2019-11-05 09:45,0.343,False,Storm
+2019-12-03 09:30,0.109,False,Storm
+2019-12-16 10:15,0.172,False,Storm
+2020-01-13 12:45,0.138,False,Storm
+2020-01-27 09:30,0.313,False,Storm
+2020-02-04 09:45,0.353,False,Routine sample
+2020-02-08 11:15,0.369,False,Storm
+2020-03-03 09:30,0.333,False,Routine sample
+2020-04-15 09:15,0.252,False,Storm
+2020-05-05 10:00,0.293,False,Storm
+2020-06-02 09:30,0.266,False,Storm
+2020-06-22 10:15,0.319,False,Storm
+2020-07-07 09:30,0.007,False,Routine sample
+2020-08-03 10:30,0.069,False,Routine sample
+2020-08-19 10:15,0.308,False,Storm
+2020-09-01 10:00,0.263,False,Storm
+2020-10-06 09:00,0.112,False,Routine sample
+2020-10-13 08:45,0.146,False,Storm
+2020-11-04 10:30,0.321,False,Storm
+2020-11-13 10:45,0.224,False,Storm
+2020-12-01 11:15,0.321,False,Storm
+2020-12-07 09:45,0.33,False,Storm
+2021-01-28 09:30,0.335,False,Storm
+2021-02-02 09:45,0.336,False,Storm
+2021-03-02 09:00,0.321,False,Storm
+2021-04-13 11:45,0.262,False,Storm
+2021-05-04 08:30,0.144,False,Routine sample
+2021-06-01 09:15,0.202,False,Routine sample
+2021-06-14 10:30,0.354,False,Storm
+2021-06-24 09:15,0.237,False,Routine sample
+2021-08-03 09:30,0.018,False,Routine sample
+2021-09-07 08:45,0.3,False,Routine sample
+2021-09-24 08:45,0.252,False,Storm
+2021-10-05 09:00,0.273,False,Routine sample
+2021-11-03 08:15,0.109,False,Storm
+2021-12-07 09:30,0.009,False,Routine sample
+2022-01-12 10:45,0.263,False,Storm
+2022-02-01 09:15,0.197,False,Routine sample
+2022-02-07 09:15,0.346,False,Storm
+2022-03-01 09:45,0.267,False,Storm
+2022-03-14 08:30,0.195,False,Storm
+2022-03-18 08:30,0.183,False,Storm
+2022-04-05 10:00,0.144,False,Routine sample
+2022-04-11 08:30,0.214,False,Storm
+2022-05-03 09:45,0.003,False,Routine sample
+2022-05-11 08:15,0.203,False,Storm
+2022-06-07 08:45,0.225,False,Routine sample
+2022-06-13 09:30,0.187,False,Storm
+2022-07-05 10:15,0.02,False,Routine sample
+2022-08-02 11:00,0.106,False,Storm
+2022-09-06 10:30,0.004,False,Routine sample
+2022-10-04 09:15,0.048,False,Storm
+2022-10-26 10:00,0.01,True,Routine sample
+2022-11-14 08:30,0.279,False,Storm
+2022-12-06 08:45,0.323,False,Routine sample
+2022-12-19 10:15,0.332,False,Storm
+2023-01-04 09:00,0.388,False,Storm
+2023-02-07 08:30,0.242,False,Routine sample
+2023-02-15 09:30,0.312,False,Storm
+2023-03-06 10:15,0.419,False,Storm
+2023-03-07 09:30,0.375,False,Storm
+2023-04-04 09:30,0.072,False,Storm
+2023-05-02 09:30,0.246,False,Storm
+2023-05-31 10:00,0.019,False,Routine sample
+2023-06-06 09:15,0.002,False,Routine sample
+2023-06-26 10:30,0.302,False,Storm
+2023-07-05 09:30,0.302,False,Routine sample
+2023-07-17 09:45,0.195,False,Storm
+2023-08-01 07:45,0.011,False,Routine sample
+2023-09-05 10:15,0.026,False,Routine sample
+2023-10-03 09:45,0.014,False,Routine sample
