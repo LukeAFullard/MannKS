@@ -1,6 +1,6 @@
 """
-Part A (decomposition accuracy vs the brief v2 section 8 reference) of the
-pre-registered decomposition validation.  See 02_validation_plan.md section 2.
+Part A (decomposition accuracy vs the reference harmonic+LOWESS fitter) of the
+decomposition validation.  See README.md for summary results.
 
     python run_part_a.py [--procs 4] [--real-splits 20] [--syn-reps 100]
 
@@ -54,7 +54,7 @@ def real_job(args):
     y_true = np.log(v[score])
     out = {'record': name, 'split': split, 'n_train': int(ntr), 'n_scored': int(score.size),
            'prop_censored': float(c.mean())}
-    # REF: brief section 8, non-detects at ln(DL) - ln 2 (reference only)
+    # REF: harmonic + LOWESS baseline, non-detects at ln(DL) - ln 2 (reference only)
     t0 = time.perf_counter()
     y_ref = np.where(ctr, np.log(vtr) - np.log(2), np.log(vtr))
     T, S = V.hl_fit(ttr, y_ref, t[score], robust=True)

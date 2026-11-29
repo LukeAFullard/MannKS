@@ -29,7 +29,7 @@ from . import _decompose as _d
 _FIELDS = [
     # per observation (time-sorted, transformed scale)
     'times', 't_years', 'order', 'values', 'censored', 'cen_type',
-    'trend', 'seasonal', 'remainder', 'weights', 'fitted_values',
+    'trend', 'seasonal', 'remainder', 'weights', 'imputed_values',
     # model
     'transform', 'n_harmonics_used', 'K_max', 'seasonal_mode_used',
     'seasonal_constancy_pvalue', 'coefficients',
@@ -45,10 +45,10 @@ _FIELDS = [
 
 _Decomposition_Tuple = namedtuple('Decomposition', _FIELDS)
 
-# Guards for deseasonalized_trend_test (validation/53_Decomposition, round 1):
-# the deseasonalised test became very conservative at 50% censoring (shifted
+# Guards for deseasonalized_trend_test (validation/53_Decomposition):
+# the deseasonalised test became very conservative at 40-50% censoring (shifted
 # limits make many more pairs non-orderable), and under strong autocorrelation
-# corrected tests still over-rejected.
+# corrected tests still modestly over-rejected.
 _CENSORED_SHARE_LIMIT = 0.30
 _UNORDERABLE_SHARE_LIMIT = 0.40
 _ACF1_LIMIT = 0.3
@@ -81,6 +81,9 @@ class DecompositionResult(_Decomposition_Tuple):
                                 "pass datetime-like `t_new`.")
             ty = _d.seconds_to_decimal_years(_to_numeric_time(t_new))
         else:
+            if _is_datetime_like(t_new):
+                raise TypeError("The decomposition was fitted with numeric times; "
+                                "pass numeric `t_new`.")
             ty = np.atleast_1d(np.asarray(t_new, dtype=float))
         ty = np.atleast_1d(ty)
         out = (_d.interp_at(self.t_years, self.trend, ty)
@@ -105,7 +108,7 @@ class DecompositionResult(_Decomposition_Tuple):
             'seasonal': self.seasonal,
             'remainder': self.remainder,
             'weight': self.weights,
-            'fitted_value': self.fitted_values,
+            'imputed_value': self.imputed_values,
             'deseasonalized': self.values - self.seasonal,
         })
         for name in ('trend_low', 'trend_high', 'trend_simul_low', 'trend_simul_high',
@@ -205,6 +208,8 @@ def _check_options(censored_method, transform, n_harmonics, trend_span_years, se
         'n_boot_auto': _as_int('n_boot_auto', n_boot_auto, 1),
         'n_imputations': _as_int('n_imputations', n_imputations, 0),
     }
+    if out['n_boot'] == 1:
+        raise ValueError("`n_boot` must be 0 or at least 2.")
     if out['n_imputations'] == 1:
         raise ValueError("`n_imputations` must be 0 or at least 2.")
     if not backfit_tol > 0 or not impute_tol > 0:
@@ -218,7 +223,7 @@ def _check_options(censored_method, transform, n_harmonics, trend_span_years, se
 
 
 def _collect_warnings(diag, settings, notes):
-    """Brief v2 section 4.10 warning conditions.  Returns a list of messages."""
+    """Warning conditions for decompose().  Returns a list of messages."""
     msgs = []
     pc = diag['phase_coverage']
     if pc['K_max'] < _d.MAX_HARMONICS:
@@ -301,7 +306,7 @@ def decompose(
     impute_tol: float = 1e-4,
     impute_max_iter: int = 50,
     n_boot: int = 0,
-    block_years: float = 1.0,
+    block_years: int = 1,
     n_boot_auto: int = 199,
     n_imputations: int = 0,
     random_state: Optional[int] = None,
@@ -354,12 +359,15 @@ def decompose(
     robust : bool, default True
         Bisquare robustness weights shared by trend and seasonal.
     n_outer : int, default 5
-        Maximum robustness iterations.
+        Maximum outer fits (1 initial unweighted fit + up to ``n_outer - 1``
+        reweighted fits when ``robust=True``).
     backfit_tol, backfit_max_iter, impute_tol, impute_max_iter
-        Convergence controls for backfitting and the censored-value
-        imputation loop.
+        Relative convergence tolerances (scaled by the data spread) and
+        iteration limits for backfitting and the censored-value imputation
+        loop.
     n_boot : int, default 0
-        Block-bootstrap replicates for pointwise and simultaneous 95% bands.
+        Block-bootstrap replicates for pointwise and simultaneous 95% bands
+        (0 or >= 2).
     block_years : int, default 1
         Bootstrap block length in whole years.
     n_boot_auto : int, default 199
@@ -529,7 +537,8 @@ def _decompose(x, t, censored_method, transform, n_harmonics, trend_span_years, 
     def f_stat(f, tt, cc):
         rss_g, sw, _ = _d.weighted_rss(f, cc)
         rss_t = rss_tv_fixed(f, tt, cc)
-        floor = 1e-12 * max(sw, 1.0)
+        ds = _d.data_scale(f['x'])
+        floor = 1e-12 * max(sw, 1.0) * (ds ** 2 if ds > 0.0 else 1.0)
         return (rss_g - rss_t) / max(rss_t, floor)
 
     if seasonal == 'auto':
@@ -550,11 +559,12 @@ def _decompose(x, t, censored_method, transform, n_harmonics, trend_span_years, 
                 n_failed += 1
                 first_err = first_err or f"{type(e).__name__}: {e}"
         F_star = np.asarray(F_star)
-        pvalue = float((1 + np.sum(F_star >= F)) / (F_star.size + 1))
+        pvalue = (float((1 + np.sum(F_star >= F)) / (F_star.size + 1))
+                  if F_star.size > 0 else np.nan)
         auto_diag = {'F': float(F), 'pvalue': pvalue, 'n_requested': B,
                      'n_used': int(F_star.size), 'n_failed': n_failed,
                      'first_error': first_err}
-        if pvalue < 0.05:
+        if np.isfinite(pvalue) and pvalue < 0.05:
             fit = _d.fit_pipeline(t_years, x_lim, cens, tv_factory(K), cfg, imputer)
             mode_used = 'time_varying'
     elif seasonal == 'time_varying':
@@ -611,6 +621,8 @@ def _decompose(x, t, censored_method, transform, n_harmonics, trend_span_years, 
             c = float(np.percentile(z.max(axis=1), 95))
             bands['trend_simul_low'], bands['trend_simul_high'] = trend - c * sd, trend + c * sd
             boot_diag['simultaneous_c'] = c
+        else:
+            notes.append("fewer than 2 bootstrap replicates succeeded; bands not computed")
 
     # ---- stochastic re-imputations (n_boot == 0) --------------------------
     tr_sd = se_sd = None
@@ -653,7 +665,16 @@ def _decompose(x, t, censored_method, transform, n_harmonics, trend_span_years, 
     # ---- diagnostics -------------------------------------------------------
     remainder = x_work_vals - trend - seas
     det = ~cens
-    acf1 = float(estimate_acf(remainder[det], max_lag=1)[0][1]) if det.sum() > 2 else np.nan
+    ds_det = _d.data_scale(x_lim[det])
+    rem_floor = max(1e-10 * ds_det, 1e-13 * float(np.max(np.abs(x_lim))))
+    rem_scale = 6.0 * float(np.median(np.abs(remainder[det]))) if det.any() else 0.0
+    if fit['convergence']['robustness_skipped'] or rem_scale <= rem_floor:
+        acf1 = np.nan
+    else:
+        m_acf = det & (w > 0)
+        if m_acf.sum() <= 2:
+            m_acf = det
+        acf1 = float(estimate_acf(remainder[m_acf], max_lag=1)[0][1]) if m_acf.sum() > 2 else np.nan
     reason = ('phase coverage' if K_max < _d.MAX_HARMONICS else 'no cap')
     diag = {
         'phase_coverage': dict(cov, reason=reason),
@@ -691,7 +712,7 @@ def _decompose(x, t, censored_method, transform, n_harmonics, trend_span_years, 
     return DecompositionResult(
         times=_take_times(t, order), t_years=t_years, order=order, values=x_lim,
         censored=cens, cen_type=cen_type, trend=trend, seasonal=seas, remainder=remainder,
-        weights=w, fitted_values=np.where(cens, x_work_vals, np.nan),
+        weights=w, imputed_values=np.where(cens, x_work_vals, np.nan),
         transform=transform, n_harmonics_used=K, K_max=K_max, seasonal_mode_used=mode_used,
         seasonal_constancy_pvalue=pvalue, coefficients=coefficients,
         seasonal_amplitude=amp, seasonal_amplitude_ratio=ratio, peak_day_of_year=peak,
@@ -732,10 +753,11 @@ def deseasonalized_trend_test(res: DecompositionResult, scale: str = 'transforme
 
     **Experimental.**  The Seasonal Kendall test (``seasonal_trend_test``)
     remains the recommended trend test for seasonal data.  In validation the
-    deseasonalised test held its false-trend rate (0.04-0.07) under
+    deseasonalised test held its false-trend rate (0.03-0.07) under
     independent noise with up to 25% censoring in the designs tested, but it
-    became very conservative at 50% censoring, and under strong
-    autocorrelation corrected tests still over-rejected; see
+    became very conservative at 40-50% censoring, and under strong
+    autocorrelation even block-bootstrap tests modestly over-rejected (8-9%
+    at AR(1) 0.45-0.6 vs 12-15% for Seasonal Kendall); see
     ``validation/53_Decomposition``.  Guards warn in those situations:
 
     - more than 30% censored, or more than 40% of pairs non-orderable after
@@ -776,9 +798,10 @@ def deseasonalized_trend_test(res: DecompositionResult, scale: str = 'transforme
         if kwargs.get('autocorr_method', 'none') != 'block_bootstrap':
             guards.append(f"Lag-1 autocorrelation of the remainder is {acf1:.2f}; use "
                           "autocorr_method='block_bootstrap'.")
-        guards.append("Under strong autocorrelation even corrected trend tests over-reject: in "
-                      "validation (AR(1) 0.6 at a monthly lag) corrected tests rejected 15-16% of "
-                      "series with no trend.")
+        guards.append("Under strong autocorrelation even block-bootstrap trend tests modestly "
+                      "over-reject: in validation (AR(1) 0.45-0.6 at a monthly lag) the "
+                      "deseasonalised test with block_bootstrap rejected 8-9% of series with no "
+                      "trend (Seasonal Kendall: 12-15%).")
     for g in guards:
         warnings.warn(g, UserWarning, stacklevel=2)
     out = trend_test(x, t, **kwargs)

@@ -1,6 +1,6 @@
 """
-Part B (lean Monte Carlo) of the pre-registered decomposition validation.
-See 02_validation_plan.md section 3.  One JSON line per run in
+Part B (Monte Carlo trend inference) of the decomposition validation.
+See README.md for summary results.  One JSON line per run in
 results/part_b.jsonl; re-running skips runs already written.
 
     python run_part_b.py [--procs 4] [--runs-scale 1.0] [--out results/part_b.jsonl]

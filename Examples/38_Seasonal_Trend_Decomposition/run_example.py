@@ -180,6 +180,20 @@ def main():
         rows.append((label, np.mean(fill), np.mean(e_stl), np.mean(e_dec)))
     table = '\n'.join(f'| {lab} | {f:.0%} | {a:.3f} | {b:.3f} | {a / b:.1f}× |' for lab, f, a, b in rows)
 
+    # 5. Non-detects without substitution (25% censored, two detection limits) ---
+    rng_c = np.random.default_rng(7)
+    tc = np.sort(2005.0 + rng_c.uniform(0, 15, 180))
+    yc_true = np.exp(-1.2 + 0.03 * (tc - 2005) + 0.7 * np.cos(2 * np.pi * tc) + rng_c.normal(0, 0.25, tc.size))
+    dl1, dl2 = np.quantile(yc_true[tc < 2012.5], 0.30), np.quantile(yc_true[tc >= 2012.5], 0.20)
+    dl = np.where(tc < 2012.5, dl1, dl2)
+    raw_strings = [f'<{l:.3f}' if v < l else v for v, l in zip(yc_true, dl)]
+    xc = MannKS.prepare_censored_data(raw_strings)
+    res_c = quiet(MannKS.decompose, xc, tc, n_harmonics=1, random_state=0)
+    res_truth = quiet(MannKS.decompose, yc_true, tc, n_harmonics=1, random_state=0)
+    x_half = np.where(xc['censored'], xc['value'] * 0.5, xc['value'])
+    res_half = quiet(MannKS.decompose, x_half, tc, n_harmonics=1, random_state=0)
+    x_ds_c, _ = res_c.deseasonalized_series()
+
     md = f"""# Example 38: When did it change? Trend, seasonal cycle and remainder of an irregular record
 
 `MannKS.decompose` splits a time series into three parts you can look at separately:
@@ -255,7 +269,7 @@ Here p = {auto.seasonal_constancy_pvalue:.2f}, so one shape is a fair summary (`
 With a time-varying shape the peak-to-low ratio ranges from {ratios.min():.1f}× to {ratios.max():.1f}× across the years
 (`res.seasonal_by_year`), but the test does not show that this variation is more than noise.
 
-**Remainder.** {n_out} of {int((~res.censored).sum())} samples were set aside as outliers (`res.weights == 0`), so they
+**Remainder.** {n_out} of {int((~res.censored).sum())} detected samples were set aside as outliers (`res.weights == 0`), so they
 do not pull the trend or the seasonal cycle.
 
 ## 4. Why not statsmodels' STL?
@@ -302,7 +316,23 @@ Even with regular monthly sampling, `decompose` is more accurate: a few harmonic
 whereas STL estimates each month separately. The gap widens as sampling becomes uneven, because STL loses the
 extra samples in busy months, invents values for empty months, and has to substitute values for non-detects.
 
-## 5. Next steps
+## 5. Handling non-detects without substitution
+
+The Patuxent record above has only one non-detect, so here is a 15-year irregular record with **{xc['censored'].mean():.0%} non-detects** across two detection limits (`<{dl1:.3f}` early, `<{dl2:.3f}` late), passed via `prepare_censored_data` (requires `pip install "mannks[censored]"`):
+
+```python
+x_cens = MannKS.prepare_censored_data(raw_strings)      # e.g. ['<0.214', 0.42, ...]
+res_c = MannKS.decompose(x_cens, t_years, n_harmonics=1)
+x_ds, t_ds = res_c.deseasonalized_series()              # non-detects stay censored
+```
+
+| Estimator | Seasonal peak-to-low ratio | Non-detects preserved in `deseasonalized_series()` |
+|---|---:|---|
+| Uncensored truth (oracle) | {res_truth.seasonal_amplitude_ratio:.2f}× | — |
+| `decompose` (conditional imputation) | {res_c.seasonal_amplitude_ratio:.2f}× | Yes ({int(x_ds_c['censored'].sum())} / {len(x_ds_c)} rows remain `<limit`) |
+| Naive DL/2 substitution | {res_half.seasonal_amplitude_ratio:.2f}× | No (replaced by numbers) |
+
+## 6. Next steps
 
 - **Test for a trend:** use `MannKS.seasonal_trend_test(x, d['date'])`, the recommended trend test for seasonal data.
 - **Use the deseasonalised series** for analyses without a seasonal version, such as segmented or rolling trends.

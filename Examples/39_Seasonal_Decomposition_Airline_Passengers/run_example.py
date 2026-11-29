@@ -49,7 +49,8 @@ def stl_fit(log_y, keep=None):
 
 
 def day_month(day_of_year):
-    return (pd.Timestamp('2001-01-01') + pd.Timedelta(days=int(day_of_year) - 1)).strftime('%-d %B')
+    ts = pd.Timestamp('2001-01-01') + pd.Timedelta(days=int(day_of_year) - 1)
+    return f'{ts.day} {ts.strftime("%B")}'
 
 
 def main():
@@ -109,8 +110,8 @@ def main():
             p = quiet(r.predict, dates)
             ok = np.isfinite(p)                             # months inside the remaining span
             e_dec.append(np.sqrt(np.mean((p[ok] - full_dec[ok]) ** 2)))
-            e_stl.append(np.sqrt(np.mean((stl_fit(log_y, keep).trend + stl_fit(log_y, keep).seasonal
-                                          - full_stl) ** 2)))
+            sf = stl_fit(log_y, keep)
+            e_stl.append(np.sqrt(np.mean(((sf.trend + sf.seasonal)[ok] - full_stl[ok]) ** 2)))
         rows.append((f'{frac:.0%} of months missing at random ({N_SEEDS} random patterns)',
                      100 * np.mean(e_stl), 100 * np.mean(e_dec)))
     keep = np.ones(y.size, bool)
@@ -190,9 +191,9 @@ stl = STL(np.log(d['passengers_thousands']), period=12, robust=True).fit()
 Real series have gaps: missed reports, closures, changes in data collection. STL cannot run with missing months,
 so they must first be filled in, usually by interpolation. `decompose` simply uses the months that exist.
 
-The table removes months and measures how far each method's answer (trend + seasonal, all 144 months) moves away
-from its own answer on the complete data. Smaller means less affected by the missing data. Values are RMS
-differences, roughly in percent.
+The table removes months and measures how far each method's answer (trend + seasonal, over all months inside the
+remaining span) moves away from its own answer on the complete data. Smaller means less affected by the missing data.
+Values are RMS differences, roughly in percent.
 
 | Months removed | STL (gaps interpolated) | `decompose` |
 |---|---|---|

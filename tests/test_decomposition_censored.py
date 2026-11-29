@@ -1,4 +1,4 @@
-"""Censoring tests for MannKS.decompose (brief v2 section 5, test 3)."""
+"""Censoring tests for MannKS.decompose."""
 import sys
 import warnings
 
@@ -62,7 +62,7 @@ def test_two_detection_limits_amplitude_and_limits(method):
         res = _quiet(MannKS.decompose, _frame(np.exp(x), np.exp(dl), cens), t,
                      n_harmonics=1, censored_method=method)
         c = res.censored
-        assert np.all(res.fitted_values[c] <= res.values[c] + 1e-12)
+        assert np.all(res.imputed_values[c] <= res.values[c] + 1e-12)
         ratios.append(_amp(res) / _amp(truth))
     assert 0.25 < np.mean(shares) < 0.35
     assert abs(np.mean(ratios) - 1) < 0.10
@@ -101,7 +101,7 @@ def test_right_censored_case():
     cens = x > rl
     res = _quiet(MannKS.decompose, _frame(np.exp(x), np.exp(rl), cens, kind='gt'), t)
     assert np.all(res.cen_type[res.censored] == 'gt')
-    assert np.all(res.fitted_values[res.censored] >= res.values[res.censored] - 1e-12)
+    assert np.all(res.imputed_values[res.censored] >= res.values[res.censored] - 1e-12)
     xd, _ = res.deseasonalized_series()
     np.testing.assert_allclose(xd['value'][res.censored], (rl - res.seasonal)[res.censored],
                                atol=1e-12)
@@ -186,8 +186,8 @@ def test_mixed_censoring_ros_converges():
     assert not any('did not converge' in m for m in res.warnings)
     lt = res.cen_type == 'lt'
     gt = res.cen_type == 'gt'
-    assert np.all(res.fitted_values[lt] <= res.values[lt] + 1e-12)
-    assert np.all(res.fitted_values[gt] >= res.values[gt] - 1e-12)
+    assert np.all(res.imputed_values[lt] <= res.values[lt] + 1e-12)
+    assert np.all(res.imputed_values[gt] >= res.values[gt] - 1e-12)
 
 
 # ---------------------------------------------------------------- round-2 rules
@@ -264,3 +264,20 @@ def test_trend_test_guards_autocorrelation():
     msgs = [str(w.message) for w in rec]
     assert any('over-reject' in m for m in msgs)
     assert not any("use autocorr_method='block_bootstrap'" in m for m in msgs)
+
+
+def test_censored_scale_invariance_transform_none():
+    pytest.importorskip("ndimpute")
+    rng = np.random.default_rng(42)
+    t = np.sort(2000 + rng.uniform(0, 12, 180))
+    y = 0.05 * (t - 2000) + 0.6 * np.cos(2 * np.pi * t) + rng.normal(0, 0.2, t.size)
+    dl = np.quantile(y, 0.25)
+    cens = y < dl
+    ref = _quiet(MannKS.decompose, _frame(y, dl, cens), t, transform='none', n_harmonics=1)
+    for scale in (1e-6, 1e6):
+        res = _quiet(MannKS.decompose, _frame(y * scale, dl * scale, cens), t,
+                     transform='none', n_harmonics=1)
+        assert all(res.diagnostics['convergence']['impute_converged'])
+        assert res.diagnostics['convergence']['impute_iters'] == ref.diagnostics['convergence']['impute_iters']
+        np.testing.assert_allclose(res.trend / scale, ref.trend, atol=1e-4)
+        np.testing.assert_allclose(res.seasonal / scale, ref.seasonal, atol=1e-4)

@@ -73,7 +73,7 @@ Here p = 0.09, so one shape is a fair summary (`seasonal_mode_used = 'global'`).
 With a time-varying shape the peak-to-low ratio ranges from 1.6× to 3.0× across the years
 (`res.seasonal_by_year`), but the test does not show that this variation is more than noise.
 
-**Remainder.** 2 of 1032 samples were set aside as outliers (`res.weights == 0`), so they
+**Remainder.** 2 of 1032 detected samples were set aside as outliers (`res.weights == 0`), so they
 do not pull the trend or the seasonal cycle.
 
 ## 4. Why not statsmodels' STL?
@@ -127,7 +127,23 @@ Even with regular monthly sampling, `decompose` is more accurate: a few harmonic
 whereas STL estimates each month separately. The gap widens as sampling becomes uneven, because STL loses the
 extra samples in busy months, invents values for empty months, and has to substitute values for non-detects.
 
-## 5. Next steps
+## 5. Handling non-detects without substitution
+
+The Patuxent record above has only one non-detect, so here is a 15-year irregular record with **24% non-detects** across two detection limits (`<0.224` early, `<0.255` late), passed via `prepare_censored_data` (requires `pip install "mannks[censored]"`):
+
+```python
+x_cens = MannKS.prepare_censored_data(raw_strings)      # e.g. ['<0.214', 0.42, ...]
+res_c = MannKS.decompose(x_cens, t_years, n_harmonics=1)
+x_ds, t_ds = res_c.deseasonalized_series()              # non-detects stay censored
+```
+
+| Estimator | Seasonal peak-to-low ratio | Non-detects preserved in `deseasonalized_series()` |
+|---|---:|---|
+| Uncensored truth (oracle) | 3.91× | — |
+| `decompose` (conditional imputation) | 4.09× | Yes (44 / 180 rows remain `<limit`) |
+| Naive DL/2 substitution | 5.81× | No (replaced by numbers) |
+
+## 6. Next steps
 
 - **Test for a trend:** use `MannKS.seasonal_trend_test(x, d['date'])`, the recommended trend test for seasonal data.
 - **Use the deseasonalised series** for analyses without a seasonal version, such as segmented or rolling trends.

@@ -1,4 +1,4 @@
-"""Input validation for MannKS.decompose (brief v2 section 5, test 7)."""
+"""Input validation tests for MannKS.decompose."""
 import warnings
 
 import numpy as np
@@ -36,6 +36,7 @@ def test_too_few_detects():
     (dict(transform='sqrt'), 'transform'),
     (dict(censored_method='substitution'), 'censored_method'),
     (dict(block_years=1.5, n_boot=5), 'block_years'),
+    (dict(n_boot=1), 'n_boot'),
     (dict(n_imputations=1), 'n_imputations'),
     (dict(n_outer=0), 'n_outer'),
 ])

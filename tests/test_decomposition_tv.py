@@ -1,4 +1,4 @@
-"""Time-varying and automatic seasonal modes (brief v2 section 5, test 5)."""
+"""Time-varying and automatic seasonal mode tests for MannKS.decompose."""
 import warnings
 
 import numpy as np

@@ -47,15 +47,15 @@ stl = STL(np.log(d['passengers_thousands']), period=12, robust=True).fit()
 Real series have gaps: missed reports, closures, changes in data collection. STL cannot run with missing months,
 so they must first be filled in, usually by interpolation. `decompose` simply uses the months that exist.
 
-The table removes months and measures how far each method's answer (trend + seasonal, all 144 months) moves away
-from its own answer on the complete data. Smaller means less affected by the missing data. Values are RMS
-differences, roughly in percent.
+The table removes months and measures how far each method's answer (trend + seasonal, over all months inside the
+remaining span) moves away from its own answer on the complete data. Smaller means less affected by the missing data.
+Values are RMS differences, roughly in percent.
 
 | Months removed | STL (gaps interpolated) | `decompose` |
 |---|---|---|
 | 20% of months missing at random (50 random patterns) | 2.2 % | 0.8 % |
-| 40% of months missing at random (50 random patterns) | 4.6 % | 1.4 % |
-| 60% of months missing at random (50 random patterns) | 7.0 % | 2.4 % |
+| 40% of months missing at random (50 random patterns) | 4.4 % | 1.4 % |
+| 60% of months missing at random (50 random patterns) | 6.7 % | 2.4 % |
 | All of 1954 missing | 0.5 % | 0.4 % |
 
 With months missing at random, STL's answer moves about three times as much, because interpolation flattens the

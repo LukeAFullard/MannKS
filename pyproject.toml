@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "mannks"
-version = "0.7.2"
+version = "0.8.0"
 description = "Non-parametric trend analysis for unequally spaced time series with censored data and large dataset support"
 authors = ["Luke Fullard"]
 license = "MIT"
@@ -21,6 +21,8 @@ keywords = [
     "bootstrap",
     "quantile-kendall",
     "quantile-trend",
+    "seasonal-decomposition",
+    "stl",
     "egret",
     "streamflow"
 ]

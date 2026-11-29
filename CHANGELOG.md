@@ -1,24 +1,24 @@
 # Changelog
 
-## Unreleased — Opt-in seasonal-trend decomposition (`decompose`)
+## 0.8.0 — Opt-in seasonal-trend decomposition (`decompose`)
 
-New, **opt-in** module. **No existing default or result changes**; the Seasonal Kendall test remains the recommended trend test for seasonal data. See [decomposition.md](decomposition.md), [Example 38](Examples/38_Seasonal_Trend_Decomposition/README.md) (irregular river phosphorus record, comparison with statsmodels' STL) and [Example 39](Examples/39_Seasonal_Decomposition_Airline_Passengers/README.md) (monthly airline passengers, missing months).
+New, **opt-in** module. **No existing default or result changes**; the Seasonal Kendall test remains the recommended trend test for seasonal data. See [decomposition.md](decomposition.md), [Example 38](Examples/38_Seasonal_Trend_Decomposition/README.md) (irregular river phosphorus record, non-detects, and comparison with statsmodels' STL) and [Example 39](Examples/39_Seasonal_Decomposition_Airline_Passengers/README.md) (monthly airline passengers, missing months).
 
 * **`decompose(x, t, ...)`** splits a series into trend, seasonal and remainder so they can be seen separately. It is an STL-type robust decomposition (Cleveland et al., 1990) adapted to irregularly sampled data, with Schmee–Hahn-type handling of non-detects. Methodology and references: [decomposition.md](decomposition.md).
   * The seasonal part uses annual harmonics. K is capped by phase coverage (a single isolated sample cannot lift the cap) and chosen by BIC.
   * The trend is a time-window local-linear smoother that is safe for irregular sampling.
-  * The two are fitted by backfitting to convergence, with one shared set of bisquare robustness weights.
+  * The two are fitted by backfitting to convergence, with one shared set of bisquare robustness weights. All convergence tolerances, floors, and residual imputation calls are scale-invariant across physical units.
   * Options: time-varying seasonal mode (`seasonal="time_varying"`), an automatic choice with a parametric block-bootstrap test (`seasonal="auto"`), block-bootstrap bands (`n_boot`), and random re-imputations (`n_imputations`).
-* **Censored values without substitution.** Non-detects are imputed with the optional `ndimpute` package from residuals around the fitted model, iterated to convergence. The imputations are used only to estimate the components. In `DecompositionResult.deseasonalized_series()` non-detects stay censored, with shifted limits (`ln DL − seasonal`, or `DL · exp(−seasonal)` on the original scale).
+* **Censored values without substitution.** Non-detects are imputed with the optional `ndimpute` package from residuals around the fitted model, iterated to convergence (exposed diagnostically as `imputed_values`). The imputations are used only to estimate the components. In `DecompositionResult.deseasonalized_series()` non-detects stay censored, with shifted limits (`ln DL − seasonal`, or `DL · exp(−seasonal)` on the original scale).
 * **`DecompositionResult`** provides `predict`, `to_dataframe`, `plot` and `deseasonalized_series`, which returns `(x, t)` exactly as MannKS trend functions accept them.
 * **`deseasonalized_trend_test(res, ...)`** (**experimental**) runs `trend_test` on the deseasonalised series. With censored data it requires `sens_slope_method="ats"`.
   * It warns when more than 30 % of values are censored, or more than 40 % of pairs cannot be ordered after deseasonalising, and recommends `seasonal_trend_test`.
-  * It warns when the remainder's |lag-1 autocorrelation| exceeds 0.3, and recommends `autocorr_method="block_bootstrap"`.
-  * The measured behaviour, including where it falls short, is in [decomposition.md](decomposition.md) §7.
+  * It warns when the remainder's |lag-1 autocorrelation| (computed on non-outlier detected remainders) exceeds 0.3, and recommends `autocorr_method="block_bootstrap"`.
+  * The measured behaviour, including where it falls short, is in [decomposition.md](decomposition.md) §4.
 * **Robustness weights for non-detects** come from their detection limit, never from their imputed value. A non-detect gets weight 0 only when its limit alone places it beyond the outlier cut-off; it is reported in `diagnostics['n_censored_zero_weight']` and a warning.
-* **`plot_decomposition`** draws the five-panel plot. With log-transformed data it is in the data's units by default (levels on a log axis, seasonal in %). Time is shown as dates, and curves are not drawn across sampling gaps of more than a year.
+* **`plot_decomposition`** draws the five-panel plot. With log-transformed data it is in the data's units by default (levels on a log axis with adaptive ticks on narrow ranges, seasonal in %). Time is shown as dates, and curves are not drawn across sampling gaps of more than a year.
 * **Packaging:** `ndimpute` is an optional extra (`pip install "mannks[censored]"`). Core dependency floors are unchanged. CI installs the extra on the SciPy 1.14 and latest jobs; in the minimum-versions job the censored tests skip.
-* **Validation:** the pre-registered plan, data snapshot, report and findings are in `validation/53_Decomposition/`. Round 1 failed three criteria (see `04_findings.md`). The limit rule and the guards above respond to those failures, and a round-2 validation on new records and designs is pending.
+* **Validation:** two pre-registered validation rounds across 46 real USGS records, 20 synthetic designs (D01–D20), and 10,300 Monte Carlo trend-inference runs are summarized in [validation/53_Decomposition/README.md](validation/53_Decomposition/README.md). In Round 2 all Part B criteria passed (censoring guards, slope CI coverage, `block_bootstrap` under AR(1)) and Part A passed the geometric-mean accuracy criterion (`R = 1.017 <= 1.02`, better than the reference on 17/20 synthetic designs), with 3 of 29 real records exceeding `1.05` due to documented smoother-window and robustness-vs-RMSE trade-offs.
 
 ## 0.7.2 — Segmented trend audit fixes, external R validation & CI portability
 

@@ -50,15 +50,20 @@ class ResidualImputer:
             raise RuntimeError("Internal error: only parametric or ROS imputation is allowed.")
         if 'lwp_compat' in kw or 'strategy' in kw or 'multiplier' in kw:
             raise RuntimeError("Internal error: substitution options are not allowed.")
+        vals = np.asarray(values, dtype=float)
+        fin = vals[np.isfinite(vals)]
+        sc = float(np.std(fin)) if fin.size > 1 else 0.0
+        if not np.isfinite(sc) or sc <= 0.0:
+            sc = 1.0
         with warnings.catch_warnings(record=True) as rec:
             warnings.simplefilter('always')
-            df = self.nd.impute(np.asarray(values, dtype=float), status=self.status, **kw)
+            df = self.nd.impute(vals / sc, status=self.status, **kw)
         for w in rec:
             msg = str(w.message)
             self.warning_counts[msg] = self.warning_counts.get(msg, 0) + 1
         self.attrs = {k: v for k, v in df.attrs.items()}
         self.n_calls += 1
-        return df['imputed_value'].to_numpy(dtype=float)
+        return df['imputed_value'].to_numpy(dtype=float) * sc
 
     def start(self, x_lim):
         """Marginal ROS on the transformed scale; only used to start the loop."""

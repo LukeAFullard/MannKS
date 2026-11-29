@@ -11,7 +11,7 @@ It is built for environmental monitoring data: **irregular sampling**, **non-det
 It is a tool for *seeing* the parts of a record. It complements MannKS's trend tests and does not replace them: the **Seasonal Kendall test (`seasonal_trend_test`) remains the recommended trend test for seasonal data.** The module is opt-in and changes no existing MannKS result.
 
 - Worked examples: [Example 38](Examples/38_Seasonal_Trend_Decomposition/README.md) (irregular river phosphorus record, comparison with STL) and [Example 39](Examples/39_Seasonal_Decomposition_Airline_Passengers/README.md) (monthly airline passengers, missing months).
-- Validation: [validation/53_Decomposition](validation/53_Decomposition/).
+- Validation: [validation/53_Decomposition/README.md](validation/53_Decomposition/README.md).
 
 ---
 
@@ -144,11 +144,11 @@ With non-detects, only `sens_slope_method="ats"` (the default) is allowed. The o
 | `seasonal_window_years` | 7.0 | Full width of the time-varying window (minimum 3). |
 | `robust` | `True` | Shared outlier-resistant weights. |
 | `n_outer` | 5 | Maximum robustness iterations. |
-| `backfit_tol`, `backfit_max_iter` | 1e-8, 50 | Backfitting convergence. |
-| `impute_tol`, `impute_max_iter` | 1e-4, 50 | Imputation-loop convergence. |
-| `n_boot`, `block_years` | 0, 1 | Bootstrap bands and block length (whole years). |
+| `backfit_tol`, `backfit_max_iter` | 1e-8, 50 | Relative backfitting tolerance (scaled by data spread) and iteration cap. |
+| `impute_tol`, `impute_max_iter` | 1e-4, 50 | Relative imputation-loop tolerance (scaled by data spread) and iteration cap. |
+| `n_boot`, `block_years` | 0, 1 | Bootstrap bands (0 or ≥ 2) and block length (whole years). |
 | `n_boot_auto` | 199 | Bootstrap size for `seasonal="auto"` (at least 20 is needed to ever choose time-varying). |
-| `n_imputations` | 0 | Random re-imputations of non-detects (when `n_boot = 0`); a lower bound on imputation uncertainty. |
+| `n_imputations` | 0 | Random re-imputations of non-detects (0 or ≥ 2, when `n_boot = 0`); a lower bound on imputation uncertainty. |
 | `random_state` | `None` | Seed. `None` uses fresh entropy. The global NumPy random state is never used. |
 
 **Errors** are raised for:
@@ -166,14 +166,15 @@ A namedtuple with methods. Per-observation arrays are in time order, on the tran
 | `times`, `t_years`, `order` | Original times (sorted), decimal years, and the input positions they came from. |
 | `values`, `censored`, `cen_type` | Transformed value or limit, and non-detect flags. |
 | `trend`, `seasonal`, `remainder`, `weights` | The three parts and the final robustness weights (0 = set aside as an outlier). |
-| `fitted_values` | Imputed values on non-detect rows (diagnostic only). |
-| `n_harmonics_used`, `K_max`, `seasonal_mode_used`, `seasonal_constancy_pvalue` | Model choices. |
+| `imputed_values` | Converged conditional imputations on non-detect rows, NaN on detected rows (diagnostic only). |
+| `transform`, `n_harmonics_used`, `K_max`, `seasonal_mode_used`, `seasonal_constancy_pvalue` | Transform and model choices. |
+| `coefficients` | Fitted harmonic coefficients (1-D array in global mode; `{'grid', 'coef'}` dict in time-varying mode). |
 | `seasonal_amplitude`, `seasonal_amplitude_ratio`, `peak_day_of_year`, `trough_day_of_year` | Seasonal summary (global mode). The ratio is peak ÷ low on the original scale. |
 | `seasonal_by_year` | Time-varying mode: the seasonal summary per calendar year. |
-| `trend_low/high`, `trend_simul_low/high`, `seasonal_low/high` | Bootstrap bands (`n_boot > 0`). |
-| `trend_imputation_sd`, `seasonal_imputation_sd` | Spread over re-imputations (`n_imputations > 0`). |
+| `trend_low/high`, `trend_simul_low/high`, `seasonal_low/high` | Bootstrap bands (`n_boot >= 2`). |
+| `trend_imputation_sd`, `seasonal_imputation_sd` | Spread over re-imputations (`n_imputations >= 2`). |
 | `diagnostics` | Seasonal coverage, BIC, outlier counts, remainder autocorrelation, window widenings, convergence, `ndimpute` details, bootstrap summaries. |
-| `warnings`, `analysis_notes` | As elsewhere in MannKS. |
+| `warnings`, `analysis_notes`, `settings` | Warnings, analysis notes, and resolved fitting settings. |
 
 | Method | Meaning |
 |---|---|

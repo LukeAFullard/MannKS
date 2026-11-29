@@ -1,4 +1,4 @@
-"""Core tests for MannKS.decompose (brief v2 section 5: tests 1, 2, 4, 6, 9)."""
+"""Core tests for MannKS.decompose."""
 import time
 import warnings
 
@@ -238,3 +238,87 @@ def test_plot_scales():
     r2 = _quiet(MannKS.decompose, np.log(y), t, transform='none')
     with pytest.raises(ValueError):
         r2.plot(scale='original')
+    with pytest.raises(ValueError):
+        res.plot(scale='invalid')
+
+
+def test_scale_invariance_transform_none():
+    rng = np.random.default_rng(15)
+    t = np.sort(2000 + rng.uniform(0, 12, 180))
+    y = 0.05 * (t - 2000) + _seasonal2(t) + rng.normal(0, 0.2, t.size)
+    y[10] += 5.0
+    ref = _quiet(MannKS.decompose, y, t, transform='none', random_state=0)
+    for scale in (1e-12, 1e-6, 1e6):
+        res = _quiet(MannKS.decompose, y * scale, t, transform='none', random_state=0)
+        assert res.n_harmonics_used == ref.n_harmonics_used
+        assert res.diagnostics['convergence']['robustness_skipped'] is False
+        np.testing.assert_allclose(res.trend / scale, ref.trend, atol=1e-6)
+        np.testing.assert_allclose(res.seasonal / scale, ref.seasonal, atol=1e-6)
+        np.testing.assert_allclose(res.weights, ref.weights, atol=1e-6)
+
+
+def test_acf1_remainder_noiseless_and_outlier_robust():
+    # Noiseless series should not emit a spurious autocorrelation warning
+    t = np.linspace(2000, 2010, 120)
+    with warnings.catch_warnings(record=True) as rec:
+        warnings.simplefilter('always')
+        res = MannKS.decompose(np.exp(np.cos(2 * np.pi * t)), t)
+    assert np.isnan(res.diagnostics['acf1_remainder'])
+    assert not any('autocorrelation' in str(w.message).lower() for w in rec)
+
+    # One rejected outlier must not mask strong AR(1) autocorrelation
+    rng = np.random.default_rng(7)
+    tm = np.array([2000 + y + (m + 0.5) / 12 for y in range(20) for m in range(12)])
+    e = np.zeros(tm.size)
+    for i in range(1, tm.size):
+        e[i] = 0.65 * e[i - 1] + 0.3 * rng.normal()
+    y = 0.5 * np.cos(2 * np.pi * tm) + e
+    y[100] += 8.0
+    r_out = _quiet(MannKS.decompose, y, tm, transform='none')
+    assert r_out.weights[100] == 0.0
+    assert r_out.diagnostics['acf1_remainder'] > 0.3
+
+
+def test_predict_rejects_datetime_on_numeric_fit():
+    rng = np.random.default_rng(16)
+    t = np.sort(2000 + rng.uniform(0, 8, 120))
+    y = np.exp(_seasonal2(t) + rng.normal(0, 0.2, t.size))
+    res = _quiet(MannKS.decompose, y, t)
+    with pytest.raises(TypeError, match='numeric'):
+        res.predict(pd.to_datetime(['2004-06-15']))
+
+
+def test_plot_narrow_log_axis_has_multiple_ticks():
+    rng = np.random.default_rng(17)
+    t = np.array([2000 + y + (m + 0.5) / 12 for y in range(12) for m in range(12)])
+    y = np.exp(0.1 * (t - 2000) + 0.2 * np.cos(2 * np.pi * t) + rng.normal(0, 0.03, t.size))
+    res = _quiet(MannKS.decompose, y, t)
+    import matplotlib.pyplot as plt
+    fig, axes = res.plot()
+    fig.canvas.draw()
+    ylo, yhi = axes[3].get_ylim()
+    vis_ticks = [tk for tk in axes[3].get_yticks() if ylo <= tk <= yhi]
+    assert len(vis_ticks) >= 3
+    plt.close(fig)
+
+
+def test_phase_coverage_sliding_matches_vectorized():
+    rng = np.random.default_rng(18)
+    t = np.sort(2000 + rng.uniform(0, 15, 250))
+    phase = np.mod(t, 1.0)
+    years = np.floor(t).astype(np.int64)
+    uy, yid = np.unique(years, return_inverse=True)
+    srt = np.argsort(phase, kind='stable')
+    ph, yi = phase[srt], yid[srt]
+    tol = d.PHASE_TOL
+    lo_wrap, hi_wrap = ph <= tol, ph >= 1.0 - tol
+    ext_ph = np.concatenate([ph[hi_wrap] - 1.0, ph, ph[lo_wrap] + 1.0])
+    ext_y = np.concatenate([yi[hi_wrap], yi, yi[lo_wrap]])
+    onehot = np.zeros((ext_ph.size, uy.size), dtype=np.int32)
+    onehot[np.arange(ext_ph.size), ext_y] = 1
+    cum = np.zeros((ext_ph.size + 1, uy.size), dtype=np.int32)
+    np.cumsum(onehot, axis=0, out=cum[1:])
+    vec = ((cum[np.searchsorted(ext_ph, ph + tol, side='right')]
+            - cum[np.searchsorted(ext_ph, ph - tol, side='left')]) > 0).sum(axis=1)
+    sld = d._distinct_years_sliding(ext_ph, ext_y, ph, tol, uy.size)
+    np.testing.assert_array_equal(sld, vec)

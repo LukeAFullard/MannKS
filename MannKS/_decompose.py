@@ -49,9 +49,47 @@ def mad(x):
     return float(np.median(np.abs(x - np.median(x))))
 
 
+def data_scale(x):
+    """Scale-invariant spread of ``x`` (1.4826 * MAD, falling back to SD if MAD == 0)."""
+    x = np.asarray(x, dtype=float)
+    if x.size == 0:
+        return 0.0
+    m = mad(x)
+    if m > 0.0:
+        return 1.4826 * m
+    return float(np.std(x))
+
+
 # ---------------------------------------------------------------------------
-# Phase coverage (brief v2 section 4.2)
+# Phase coverage
 # ---------------------------------------------------------------------------
+def _distinct_years_sliding(ext_ph, ext_y, ph, tol, n_years):
+    """Exact two-pointer distinct-year count in O(n) memory."""
+    m = ext_ph.size
+    counts = np.zeros(n_years, dtype=np.int32)
+    distinct = np.empty(ph.size, dtype=np.int32)
+    left = 0
+    right = 0
+    n_dist = 0
+    for i in range(ph.size):
+        lo_val = ph[i] - tol
+        hi_val = ph[i] + tol
+        while right < m and ext_ph[right] <= hi_val:
+            y = ext_y[right]
+            if counts[y] == 0:
+                n_dist += 1
+            counts[y] += 1
+            right += 1
+        while left < right and ext_ph[left] < lo_val:
+            y = ext_y[left]
+            counts[y] -= 1
+            if counts[y] == 0:
+                n_dist -= 1
+            left += 1
+        distinct[i] = n_dist
+    return distinct
+
+
 def phase_coverage(t_years, tol=PHASE_TOL, max_K=MAX_HARMONICS):
     """
     Largest circular gap between *supported* phases and the implied K_max.
@@ -74,19 +112,23 @@ def phase_coverage(t_years, tol=PHASE_TOL, max_K=MAX_HARMONICS):
     srt = np.argsort(phase, kind='stable')
     ph = phase[srt]
     yi = yid[srt]
-    lo_wrap = ph < tol
-    hi_wrap = ph > 1.0 - tol
+    lo_wrap = ph <= tol
+    hi_wrap = ph >= 1.0 - tol
     ext_ph = np.concatenate([ph[hi_wrap] - 1.0, ph, ph[lo_wrap] + 1.0])
     ext_y = np.concatenate([yi[hi_wrap], yi, yi[lo_wrap]])
 
-    # cumulative per-year presence counts along the sorted, wrapped phases
-    onehot = np.zeros((ext_ph.size, n_years), dtype=np.int32)
-    onehot[np.arange(ext_ph.size), ext_y] = 1
-    cum = np.zeros((ext_ph.size + 1, n_years), dtype=np.int32)
-    np.cumsum(onehot, axis=0, out=cum[1:])
-    lo = np.searchsorted(ext_ph, ph - tol, side='left')
-    hi = np.searchsorted(ext_ph, ph + tol, side='right')
-    distinct = ((cum[hi] - cum[lo]) > 0).sum(axis=1)
+    # cumulative per-year presence counts along the sorted, wrapped phases;
+    # fall back to O(n)-memory two-pointer scan when the dense matrix would be large
+    if ext_ph.size * n_years <= 2_000_000:
+        onehot = np.zeros((ext_ph.size, n_years), dtype=np.int32)
+        onehot[np.arange(ext_ph.size), ext_y] = 1
+        cum = np.zeros((ext_ph.size + 1, n_years), dtype=np.int32)
+        np.cumsum(onehot, axis=0, out=cum[1:])
+        lo = np.searchsorted(ext_ph, ph - tol, side='left')
+        hi = np.searchsorted(ext_ph, ph + tol, side='right')
+        distinct = ((cum[hi] - cum[lo]) > 0).sum(axis=1)
+    else:
+        distinct = _distinct_years_sliding(ext_ph, ext_y, ph, tol, n_years)
 
     sp = np.unique(ph[distinct >= m])
     if sp.size < 2:
@@ -100,7 +142,7 @@ def phase_coverage(t_years, tol=PHASE_TOL, max_K=MAX_HARMONICS):
 
 
 # ---------------------------------------------------------------------------
-# Trend smoother (brief v2 section 4.3)
+# Trend smoother
 # ---------------------------------------------------------------------------
 def local_linear(t, z, w, h, min_pts=10, cond_max=1e8):
     """
@@ -224,7 +266,7 @@ class GlobalSeasonal:
 
 class TimeVaryingSeasonal:
     """
-    Local harmonic fits on a grid (brief v2 section 4.7).
+    Local harmonic fits on a grid.
 
     Windows depend only on the times and the weights, so they are built once
     per weight vector.  Coefficients are estimated on a grid (step 0.1 year)
@@ -317,10 +359,11 @@ class TimeVaryingSeasonal:
 
 
 # ---------------------------------------------------------------------------
-# Backfitting (brief v2 section 4.4)
+# Backfitting
 # ---------------------------------------------------------------------------
 def backfit(t, x, w, seasonal, h, state=None, tol=1e-8, max_iter=50, min_pts=10):
-    scale = max(1.0, mad(x))
+    scale = data_scale(x)
+    tol_abs = max(tol * scale, 1e-13 * float(np.max(np.abs(x)))) if x.size else 0.0
     if state is None:
         trend = local_linear(t, x, w, h, min_pts)[0]
         seas = np.zeros_like(x)
@@ -334,7 +377,7 @@ def backfit(t, x, w, seasonal, h, state=None, tol=1e-8, max_iter=50, min_pts=10)
         trend_new, hat, widened, fallback = local_linear(t, x - seas_new, w, h, min_pts)
         delta = max(np.max(np.abs(trend_new - trend)), np.max(np.abs(seas_new - seas)))
         trend, seas = trend_new, seas_new
-        if delta < tol * scale:
+        if delta <= tol_abs:
             converged = True
             break
     return {'trend': trend, 'seasonal': seas, 'coef': coef, 'hat': hat,
@@ -342,7 +385,7 @@ def backfit(t, x, w, seasonal, h, state=None, tol=1e-8, max_iter=50, min_pts=10)
 
 
 # ---------------------------------------------------------------------------
-# Fitting schedule (brief v2 section 4.5)
+# Fitting schedule
 # ---------------------------------------------------------------------------
 def censored_weights(x_lim, mu, cens, cen_type, s):
     """
@@ -376,6 +419,11 @@ def fit_pipeline(t, x_lim, cens, make_seasonal, cfg, imputer=None):
     has_cens = bool(np.any(cens))
     if has_cens:
         x[cens] = imputer.start(x_lim)
+    det = ~cens
+    ds = data_scale(x_lim[det]) if np.any(det) else data_scale(x)
+    if ds == 0.0:
+        ds = data_scale(x)
+    imp_tol_abs = cfg['impute_tol'] * ds if ds > 0.0 else cfg['impute_tol']
     w = np.ones(n)
     loops = cfg['n_outer'] if cfg['robust'] else 1
     bf_kw = dict(tol=cfg['backfit_tol'], max_iter=cfg['backfit_max_iter'])
@@ -406,14 +454,14 @@ def fit_pipeline(t, x_lim, cens, make_seasonal, cfg, imputer=None):
                 n_imp += 1
                 prev = x[cens].copy()
                 delta = np.max(np.abs(new - prev))
-                cycle = (delta >= cfg['impute_tol'] and prev2 is not None
-                         and np.max(np.abs(new - prev2)) < cfg['impute_tol'])
+                cycle = (delta >= imp_tol_abs and prev2 is not None
+                         and np.max(np.abs(new - prev2)) < imp_tol_abs)
                 # A period-2 limit cycle (ROS plotting positions depend on the
                 # discrete rank order of residuals): settle on its mid-point.
                 x[cens] = 0.5 * (new + prev) if cycle else new
                 res = _bf(seasonal, state)
                 state = (res['trend'], res['seasonal'])
-                if delta < cfg['impute_tol'] or cycle:
+                if delta <= imp_tol_abs or cycle:
                     imp_conv = True
                     conv['impute_cycles'] += int(cycle)
                     break
@@ -423,9 +471,9 @@ def fit_pipeline(t, x_lim, cens, make_seasonal, cfg, imputer=None):
         if not cfg['robust'] or outer == loops - 1:
             break
         r = x - res['trend'] - res['seasonal']
-        det = ~cens
         s = 6.0 * np.median(np.abs(r[det]))
-        if s <= 1e-10 * max(1.0, mad(x)):
+        rob_floor = max(1e-10 * ds, 1e-13 * float(np.max(np.abs(x))))
+        if s <= rob_floor:
             w_new = np.ones(n)
             conv['robustness_skipped'] = True
         else:
@@ -456,13 +504,14 @@ def bic_for_K(t, fit, cens, K, cfg):
                 tol=cfg['backfit_tol'], max_iter=cfg['backfit_max_iter'])
     tmp = dict(fit, trend=r['trend'], seasonal=r['seasonal'])
     rss, sw, n_d = weighted_rss(tmp, cens)
-    floor = 1e-12 * sw * max(1.0, mad(fit['x'])) ** 2
+    ds = data_scale(fit['x'])
+    floor = 1e-12 * sw * (ds ** 2 if ds > 0.0 else 1.0)
     p = 2 * K + float(np.sum(r['hat']))
     return n_d * np.log(max(rss, floor) / sw) + p * np.log(n_d)
 
 
 # ---------------------------------------------------------------------------
-# Block bootstrap series (brief v2 section 4.9)
+# Block bootstrap series
 # ---------------------------------------------------------------------------
 def block_bootstrap_series(t, x_lim, x_work, cens, cen_type, mu_obs, mu_fn, L, rng):
     """

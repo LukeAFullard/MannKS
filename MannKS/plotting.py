@@ -1350,13 +1350,14 @@ def plot_decomposition(result, save_path=None, axes=None, scale=None):
     mode = 'one shape for all years' if result.seasonal_mode_used == 'global' else 'shape changes over the years'
     ax.set_title(f"Seasonal ({mode}, {result.n_harmonics_used} harmonic"
                  f"{'s' if result.n_harmonics_used > 1 else ''})")
+    if result.seasonal_low is not None:
+        ax.legend(loc='best', fontsize=8)
 
     ax = axes[3]
     zero = _np.asarray(result.weights) == 0
     if orig:
         ax.axhline(1, color='0.6', lw=0.8)
         rem = _np.exp(result.remainder)
-        ax.set_yscale('log')
         ax.set_ylabel('data ÷ fit')
     else:
         ax.axhline(0, color='0.6', lw=0.8)
@@ -1372,7 +1373,8 @@ def plot_decomposition(result, save_path=None, axes=None, scale=None):
     phase = _np.linspace(0, 1, 366)
     doy_curve = phase * 365.2425 + 1
     pts = pct((result.values - result.trend)[det])
-    ax.plot(_np.mod(t[det], 1.0) * 365.2425 + 1, pts, '.', color='0.7', ms=3, label='data − trend')
+    pts_lab = '% above / below trend' if orig else 'data − trend'
+    ax.plot(_np.mod(t[det], 1.0) * 365.2425 + 1, pts, '.', color='0.7', ms=3, label=pts_lab)
     if result.seasonal_mode_used == 'global':
         curve = pct(_dd.harmonics(phase, s_['K']) @ s_['coef'])
         ax.plot(doy_curve, curve, '-', color='tab:green', lw=2, label='seasonal cycle')
@@ -1401,13 +1403,19 @@ def plot_decomposition(result, save_path=None, axes=None, scale=None):
     ax.legend(loc='best', fontsize=8)
 
     if orig:
-        from matplotlib.ticker import FuncFormatter, LogLocator
+        from matplotlib.ticker import FuncFormatter, LogLocator, MaxNLocator
         fmt = FuncFormatter(lambda v, _: f'{v:g}')
+        empty_fmt = FuncFormatter(lambda v, _: '')
         for a in (axes[0], axes[1], axes[3]):
             a.set_yscale('log')
-            a.yaxis.set_major_locator(LogLocator(base=10, subs=(1.0, 2.0, 5.0)))
+            ylo, yhi = a.get_ylim()
+            if ylo > 0 and yhi / ylo < 3.0:
+                a.yaxis.set_major_locator(MaxNLocator(nbins=5, steps=[1, 2, 2.5, 5, 10]))
+                a.yaxis.set_minor_locator(LogLocator(base=10, subs=()))
+            else:
+                a.yaxis.set_major_locator(LogLocator(base=10, subs=(1.0, 2.0, 5.0)))
             a.yaxis.set_major_formatter(fmt)
-            a.yaxis.set_minor_formatter(FuncFormatter(lambda v, _: ''))
+            a.yaxis.set_minor_formatter(empty_fmt)
 
     if save_path is not None:
         fig.savefig(save_path)
