@@ -87,3 +87,18 @@ As in round 1 (`../run_part_b.py`, base scenario: 20 years, monthly, σ = 0.5, f
 - `results/part_a_real.jsonl`, `results/part_a_synthetic.jsonl`, `results/part_b.jsonl`; `02_report.md` and `figures/`, from `report2.py`.
 - A timing pilot (2 runs per Part B cell, 1 split per record) may run before the harness commit. Only run times and exceptions are read; the outputs are deleted.
 - Stop on any failed criterion. Do not tune.
+
+## Added before the harness commit (no analysis run yet)
+
+- **Download** (`fetch_wqp.py`, log in `data/wq_panel_raw/download_log.tsv`): all 36 records downloaded on the first attempt. Hashes are in `data/wq_panel_raw/SHA256SUMS`.
+- **Cleaning** (unchanged script, log in `data/cleaning_log.txt`): **29 records from 15 sites kept** (≥ 10 required). Dropped by the 300-sample / 15-year rule:
+  - 01357500, both parameters;
+  - 01576000, both parameters;
+  - 05330000, both parameters;
+  - 08116650 nitrate.
+
+  The only detection-condition text is "Not Detected", and the only units are mg/l as N and mg/l as P.
+- **Timing pilot** (2 runs per cell, 1 split per record, 1 synthetic replicate; outputs deleted, only run times and exceptions read): no exceptions.
+  - Part B: about 2–3 s per run in C1–C4; about 24 s per run in C5–C6 while the SK block bootstrap is included (runs 0–99).
+  - Part A: about 2 s per real split.
+  - Expected total: about 4–5 CPU-hours.
