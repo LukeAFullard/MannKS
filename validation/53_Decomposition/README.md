@@ -99,6 +99,8 @@ Across the other 26 Round 2 records, $R$ ranged from `0.976` to `1.038`.
 
 ## 4. Files in This Directory
 
+The full pre-registered record (plans, raw WQP snapshots with SHA-256 hashes, per-run results and findings) was removed from this folder to keep the repository small. It is preserved in the git history: Round 1 plan `95f820b`, Round 1 results `02a1724`, Round 2 plan `35352e8`, Round 2 data and harness `bad267d`, Round 2 results `9c0238d`.
+
 - `README.md`: This final validation summary.
 - `figures/`: Final validation plots (`nonlinear_trend.png`, `part_a_real_round1.png`, `part_a_real_round2.png`, `part_b.png`).
 - `designs_v3.py`: Synthetic benchmark designs D01–D20 and reference harmonic+LOWESS fitter.

@@ -383,6 +383,9 @@ def decompose(
     Returns
     -------
     DecompositionResult
+        Note: residuals are rescaled (divided by their SD) before each ``ndimpute``
+        call, so ``diagnostics['ndimpute']['attrs']`` (e.g. the fitted ``mu``,
+        ``sigma``) are on that rescaled scale; the results are unaffected.
     """
     opts = _check_options(censored_method, transform, n_harmonics, trend_span_years, seasonal,
                           seasonal_window_years, robust, n_outer, backfit_tol, backfit_max_iter,
