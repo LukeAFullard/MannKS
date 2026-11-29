@@ -16,7 +16,7 @@ New, **opt-in** module. **No existing default or result changes**; the Seasonal 
   * It warns when the remainder's |lag-1 autocorrelation| exceeds 0.3, and recommends `autocorr_method="block_bootstrap"`.
   * The measured behaviour, including where it falls short, is in [decomposition.md](decomposition.md) §7.
 * **Robustness weights for non-detects** come from their detection limit, never from their imputed value. A non-detect gets weight 0 only when its limit alone places it beyond the outlier cut-off; it is reported in `diagnostics['n_censored_zero_weight']` and a warning.
-* **`plot_decomposition`** draws the five-panel plot, with smooth curves that are not drawn across sampling gaps of more than a year.
+* **`plot_decomposition`** draws the five-panel plot. With log-transformed data it is in the data's units by default (levels on a log axis, seasonal in %). Time is shown as dates, and curves are not drawn across sampling gaps of more than a year.
 * **Packaging:** `ndimpute` is an optional extra (`pip install "mannks[censored]"`). Core dependency floors are unchanged. CI installs the extra on the SciPy 1.14 and latest jobs; in the minimum-versions job the censored tests skip.
 * **Validation:** the pre-registered plan, data snapshot, report and findings are in `validation/53_Decomposition/`. Round 1 failed three criteria (see `04_findings.md`). The limit rule and the guards above respond to those failures, and a round-2 validation on new records and designs is pending.
 

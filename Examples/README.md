@@ -97,8 +97,8 @@ To run the examples yourself, install the package and `tabulate` (used to print 
     *   **Goal:** Learn how to detect divergent trends across distribution quantiles (flood peaks vs drought baseflows, winter runoff pulses) and protect against sampling frequency drift traps.
 *   [**Example 37: Monthly Sampled Data with Missing Values & Censoring**](./37_Monthly_Censored_Quantile_Kendall/README.md)
     *   **Goal:** Apply Quantile-Kendall to real-world monthly monitoring datasets (10–25 years), handling missing sampling visits, incomplete block dropping, changing detection limits, and divergent risk regimes.
-*   [**Example 38: Seasonal-Trend Decomposition of a Real Record**](./38_Seasonal_Trend_Decomposition/README.md)
-    *   **Goal:** Split 45 years of USGS river nitrate data (irregular sampling, one non-detect) into trend, seasonal cycle and remainder with `decompose`, plot them, and read off how the typical level changed, when the seasonal peak and low occur, and which samples were set aside as outliers.
+*   [**Example 38: Trend, Seasonal Cycle and Remainder of an Irregular Record**](./38_Seasonal_Trend_Decomposition/README.md)
+    *   **Goal:** Use `decompose` on 45 years of unevenly sampled Patuxent River phosphorus to see *when* the level changed (a 75% fall in 1985–1990), compared with the single slope of Seasonal Kendall, and why statsmodels' STL struggles with uneven sampling.
 
 ## Detailed Guides
 

@@ -221,3 +221,20 @@ def test_plot_with_bands_time_varying_and_gap(tmp_path):
     import matplotlib.pyplot as plt
     plt.close(fig)
     assert res.plot(save_path=tmp_path / 'p.png') is None
+
+
+def test_plot_scales():
+    rng = np.random.default_rng(14)
+    t = np.sort(2000 + rng.uniform(0, 8, 120))
+    y = np.exp(_seasonal2(t) + rng.normal(0, 0.2, t.size))
+    res = _quiet(MannKS.decompose, y, t)
+    import matplotlib.pyplot as plt
+    fig, axes = res.plot()                      # original scale by default in log mode
+    assert axes[1].get_yscale() == 'log'
+    plt.close(fig)
+    fig, axes = res.plot(scale='transformed')
+    assert axes[1].get_yscale() == 'linear'
+    plt.close(fig)
+    r2 = _quiet(MannKS.decompose, np.log(y), t, transform='none')
+    with pytest.raises(ValueError):
+        r2.plot(scale='original')

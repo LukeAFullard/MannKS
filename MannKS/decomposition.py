@@ -116,10 +116,10 @@ class DecompositionResult(_Decomposition_Tuple):
                 df[name] = v
         return df
 
-    def plot(self, save_path=None, axes=None):
-        """Diagnostic plot; see :func:`MannKS.plot_decomposition`."""
+    def plot(self, save_path=None, axes=None, scale=None):
+        """Plot; see :func:`MannKS.plot_decomposition` (concentration units by default in log mode)."""
         from .plotting import plot_decomposition
-        return plot_decomposition(self, save_path=save_path, axes=axes)
+        return plot_decomposition(self, save_path=save_path, axes=axes, scale=scale)
 
     def deseasonalized_series(self, scale='transformed'):
         """

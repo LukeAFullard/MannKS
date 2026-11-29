@@ -56,6 +56,18 @@ The trend error is about a quarter of the noise level. The trend rounds off shar
 - It was about twice as accurate when a quarter of the values were non-detects.
 - It was about equal on one (an abrupt change in the seasonal pattern), and 8–9 % less accurate on the two it is not built for: very sharply peaked seasonality, and noise that changes with the season.
 
+**Compared with statsmodels' STL.** STL needs one value per month with no gaps, so irregular data must first be put on a monthly grid: several samples in a month become one, empty months are interpolated, and non-detects are substituted. On synthetic records with a known answer, with STL given a fixed seasonal shape and a 3-year trend window like `decompose`:
+
+| Sampling | STL error ÷ `decompose` error |
+|---|---|
+| Regular monthly | 1.4× |
+| Monthly plus storm bursts, or real sampling dates | 2.3–2.4× |
+| Random dates, missing winter months, or a 3-year gap | 1.6–2.1× |
+| About 4 samples per year | 1.9× |
+| 25 % non-detects | 2.3× |
+
+[Example 38](Examples/38_Seasonal_Trend_Decomposition/README.md) shows this in figures.
+
 On 46 real USGS records, held-out prediction error was within about ±4 % of that simpler method on 41 of them. Of the five exceptions:
 - two (22–23 % worse) were caused by non-detects far below the fitted level, which the limit rule below now handles;
 - the other three are described in section 5.
@@ -167,7 +179,7 @@ A namedtuple with methods. Per-observation arrays are in time order, on the tran
 |---|---|
 | `predict(t_new)` | Trend + seasonal on the transformed scale. Outside the data span it returns NaN. |
 | `to_dataframe()` | One row per observation. |
-| `plot(save_path=None, axes=None)` | Five-panel plot. Also available as `MannKS.plot_decomposition`. |
+| `plot(save_path=None, axes=None, scale=None)` | Five-panel plot, also available as `MannKS.plot_decomposition`. With `transform="log"` it is in the data's units by default: levels on a log axis, seasonal as % above/below typical, remainder as data ÷ fit. `scale="transformed"` shows log units. |
 | `deseasonalized_series(scale="transformed")` | Returns `(x, t)` in exactly the form MannKS trend functions accept. `scale="original"` back-transforms (log mode only). |
 
 ### `deseasonalized_trend_test(res, scale="transformed", **trend_test_kwargs)` (experimental)
