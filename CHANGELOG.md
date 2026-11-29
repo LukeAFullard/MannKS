@@ -2,7 +2,7 @@
 
 ## 0.8.0 — Opt-in seasonal-trend decomposition (`decompose`)
 
-New, **opt-in** module. **No existing default or result changes**; the Seasonal Kendall test remains the recommended trend test for seasonal data. See [decomposition.md](decomposition.md), [Example 38](Examples/38_Seasonal_Trend_Decomposition/README.md) (irregular river phosphorus record, non-detects, and comparison with statsmodels' STL) and [Example 39](Examples/39_Seasonal_Decomposition_Airline_Passengers/README.md) (monthly airline passengers, missing months).
+New, **opt-in** module. **No existing default changes**, and the only change to existing results is the LWP-mode slope confidence interval fix below. The Seasonal Kendall test remains the recommended trend test for seasonal data. See [decomposition.md](decomposition.md), [Example 38](Examples/38_Seasonal_Trend_Decomposition/README.md) (irregular river phosphorus record, non-detects, and comparison with statsmodels' STL) and [Example 39](Examples/39_Seasonal_Decomposition_Airline_Passengers/README.md) (monthly airline passengers, missing months).
 
 * **`decompose(x, t, ...)`** splits a series into trend, seasonal and remainder so they can be seen separately. It is an STL-type robust decomposition (Cleveland et al., 1990) adapted to irregularly sampled data, with Schmee–Hahn-type handling of non-detects. Methodology and references: [decomposition.md](decomposition.md).
   * The seasonal part uses annual harmonics. K is capped by phase coverage (a single isolated sample cannot lift the cap) and chosen by BIC.
@@ -18,6 +18,12 @@ New, **opt-in** module. **No existing default or result changes**; the Seasonal 
 * **Robustness weights for non-detects** come from their detection limit, never from their imputed value. A non-detect gets weight 0 only when its limit alone places it beyond the outlier cut-off; it is reported in `diagnostics['n_censored_zero_weight']` and a warning.
 * **`plot_decomposition`** draws the five-panel plot. With log-transformed data it is in the data's units by default (levels on a log axis with adaptive ticks on narrow ranges, seasonal in %). Time is shown as dates, and curves are not drawn across sampling gaps of more than a year.
 * **Packaging:** `ndimpute` is an optional extra (`pip install "mannks[censored]"`). Core dependency floors are unchanged. CI installs the extra on the SciPy 1.14 and latest jobs; in the minimum-versions job the censored tests skip.
+* **Fix: upper slope confidence limit with `ci_method='lwp'`.**
+  * The upper limit is now at rank `M2 = (N + C)/2 + 1`, as in Gilbert (1987, eq. 16.8). Previously the `'lwp'` interpolation followed LWP-TRENDS v2502, which omits the +1. The maintainers of LWP-TRENDS have confirmed this is an error and are fixing it.
+  * The default `ci_method='direct'` already applied the +1 (fixed in 0.6.x). The lower limit and the interpolation are unchanged.
+  * Upper limits with `ci_method='lwp'` move up by one rank step. This affects `trend_test`, `seasonal_trend_test`, `segmented_trend_test` and `quantile_trend_test` with `ci_method='lwp'`.
+  * **Before this change, every LWP-mode output matched LWP-TRENDS v2502 exactly** (S, Var(S), Z, p, C, Cd, tau, Sen slope, both confidence limits and `sen_probability`, to 1e-6 relative, on all frozen R reference cases).
+  * The parity tests now check every output except the upper limit against R as before. For the upper limit they check that computing it without the +1 still reproduces the R value exactly, and that MannKS returns the value at rank M2 + 1.
 * **Validation:** two pre-registered validation rounds across 46 real USGS records, 20 synthetic designs (D01–D20), and 10,300 Monte Carlo trend-inference runs are summarized in [validation/53_Decomposition/README.md](validation/53_Decomposition/README.md). In Round 2 all Part B criteria passed (censoring guards, slope CI coverage, `block_bootstrap` under AR(1)) and Part A passed the geometric-mean accuracy criterion (`R = 1.017 <= 1.02`, better than the reference on 17/20 synthetic designs), with 3 of 29 real records exceeding `1.05` due to documented smoother-window and robustness-vs-RMSE trade-offs.
 
 ## 0.7.2 — Segmented trend audit fixes, external R validation & CI portability

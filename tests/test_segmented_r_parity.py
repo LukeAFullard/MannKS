@@ -185,8 +185,16 @@ def test_planted_truth_synthetic_matches_r_segmented(case):
     _LWP_WRAPPER_SINGLE_OBS,
     ids=lambda c: f"lwp_wrapper_{c['case']}",
 )
-def test_per_segment_direct_10_metric_parity_with_r_lwp_trends(case):
-    """Compare all 10 metrics directly against R LWP-TRENDS v2502 wrapper outputs."""
+def test_per_segment_direct_10_metric_parity_with_r_lwp_trends(case, lwp_ci_capture):
+    """
+    Compare the metrics directly against R LWP-TRENDS v2502 wrapper outputs.
+    The upper slope limit differs by design: LWP-TRENDS v2502 omits the +1 on
+    the upper rank M2 (Gilbert 1987, eq. 16.8; confirmed as an error by its
+    maintainers) and MannKS >= 0.8.0 applies it.  Without the +1 the upper
+    limit still reproduces the R value exactly.
+    """
+    from conftest import lwp_upper_limits
+    from MannKS._helpers import _get_slope_scaling_factor
     vals = [np.nan if v == "NA" else v for v in case["values"]]
     x_df = mk.prepare_censored_data(vals)
     t = pd.to_datetime(case["dates"]).to_numpy()
@@ -206,8 +214,13 @@ def test_per_segment_direct_10_metric_parity_with_r_lwp_trends(case):
     seg = st.segments.iloc[0]
     fields = {
         "S": "s", "VarS": "var_s", "tau": "Tau", "Z": "z", "p": "p",
-        "C": "C", "Cd": "Cd", "slope": "slope", "lower_ci": "lower_ci", "upper_ci": "upper_ci",
+        "C": "C", "Cd": "Cd", "slope": "slope", "lower_ci": "lower_ci",
     }
+    call = [c for c in lwp_ci_capture if c["method"] == "lwp"][-1]
+    old_upper, new_upper = lwp_upper_limits(call)
+    k = _get_slope_scaling_factor("year")
+    assert old_upper * k == pytest.approx(float(case["R"]["upper_ci"]), rel=1e-6)
+    assert float(seg["upper_ci"]) == pytest.approx(new_upper * k, rel=1e-9)
     for rkey, pkey in fields.items():
         expected = float(case["R"][rkey])
         got = float(seg[pkey])

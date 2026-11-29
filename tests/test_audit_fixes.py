@@ -43,7 +43,9 @@ def test_crit01_direct_ci_index_symmetry():
     Verify Gilbert (1987) Eq. 16.8 index symmetry for ci_method='direct':
     lower_idx + upper_idx == n_sample - 1, so symmetric slopes yield
     exact opposite CIs (-upper_ci == lower_ci).
-    Meanwhile, ci_method='lwp' preserves exact R LWP-TRENDS interpolation.
+    ci_method='lwp' interpolates like R's approx() at ranks M1 and M2 + 1
+    (the +1 on M2 from Gilbert 1987 eq. 16.8, applied since MannKS 0.8.0;
+    LWP-TRENDS v2502 omits it, which its maintainers confirmed is an error).
     """
     slopes = np.linspace(-10.0, 10.0, 21)  # symmetric around 0.0
     var_s = 12.0
@@ -57,12 +59,12 @@ def test_crit01_direct_ci_index_symmetry():
         f"got ({lower_direct}, {upper_direct})"
     )
 
-    # Check LWP mode still matches R's approx(1:N, slopes, xout=c(M1, M2))$y
+    # LWP mode: R's approx(1:N, slopes, xout=c(M1, M2 + 1))$y
     from scipy.stats import norm
     n_pop = len(slopes)
     c_conf = norm.ppf(1 - alpha / 2) * np.sqrt(var_s)
     r1 = (n_pop - c_conf) / 2.0
-    r2 = (n_pop + c_conf) / 2.0
+    r2 = (n_pop + c_conf) / 2.0 + 1.0
     exp_lwp = tuple(np.interp([r1, r2], np.arange(1, n_pop + 1), np.sort(slopes)))
     got_lwp = st._confidence_intervals(slopes.copy(), var_s, alpha=alpha, method='lwp')
     np.testing.assert_allclose(got_lwp, exp_lwp, rtol=1e-14, atol=1e-14)

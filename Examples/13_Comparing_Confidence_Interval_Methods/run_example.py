@@ -150,7 +150,7 @@ There are two main ways to pick the upper and lower bounds from this list of slo
 2.  **`ci_method='lwp'`**:
     *   **Logic**: Uses linear interpolation between ranks. If the 95% bound falls at index 15.4, it takes a weighted average of the 15th and 16th slope.
     *   **Result**: The CI bounds are interpolated values.
-    *   **Pros**: Smoother, matches the behavior of the LWP-TRENDS R script.
+    *   **Pros**: Smoother, matches the behavior of the LWP-TRENDS R script, except that since MannKS 0.8.0 the upper bound includes the +1 on its rank from Gilbert (1987, eq. 16.8), which LWP-TRENDS v2502 omits.
     *   **Cons**: Returns a value that might not exist in the pairwise slopes.
 
 This example compares these two methods to help you decide which to use.
