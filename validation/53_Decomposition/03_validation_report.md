@@ -96,7 +96,7 @@ Rejection rate at α = 0.05, 95% slope-interval coverage of the true β (ln-unit
 | B13 | 25% cens., trend | 500 | 0 | 25% | 2 | 0.974 | 0.976 | 0.972 | 0.954 | – | 1.35 |
 | B14 | 50% cens., trend | 500 | 0 | 50% | 1 | 0.776 | 0.954 | 0.994 | 0.944 | – | 3.18 |
 
-B08 with autocorrelation correction: D-global (`yue_wang`) rejection 0.154, coverage 0.846; SK (`block_bootstrap`, first 100 runs) rejection 0.160.
+B08 with autocorrelation correction: D-global (`yue_wang`) rejection 0.154, coverage 0.846; SK (`block_bootstrap`, first 100 runs) rejection 0.160, coverage 0.950.
 
 Auto mode: B15 (constant seasonality) chose time-varying in 2.0% of 200 runs; B16 (evolving seasonality, descriptive) in 42.0% of 100 runs. Failed bootstrap replicates: 0.
 

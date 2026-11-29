@@ -12,7 +12,7 @@
 | A: synthetic designs (descriptive) | No design flagged. The new method is better than the reference in 17 of 20 designs (geometric-mean R 0.914) |
 | B: size, 10 cells | **FAIL: B10** (50 % censored), which rejected *too rarely* (0.008) |
 | B: size pooled over the 10 cells | PASS (0.048) |
-| B: coverage ≥ 0.90 | **FAIL: B08** (AR(1) ρ = 0.6), coverage 0.846 with `yue_wang` |
+| B: coverage ≥ 0.90 | **FAIL: B08** (AR(1) ρ = 0.6), coverage 0.846 with `yue_wang` (Seasonal Kendall with `block_bootstrap`: 0.950) |
 | B: false trend under a detection-limit change | PASS (0.030) |
 | B: auto mode picks time-varying under constant seasonality | PASS (2.0 % of 200 runs) |
 | B: exceptions | PASS (none in 7,300 runs) |
@@ -65,14 +65,17 @@ The variance of S is not reduced to match, so the test is conservative. Seasonal
 
 ## Failure 3: B08, AR(1) with ρ = 0.6 at a monthly lag
 
-Under this autocorrelation, every test available in MannKS over-rejects. Rejection rates with no trend:
+Results with no trend:
 
-| Method | No correction | With correction |
-|---|---|---|
-| D-global | 0.306 | 0.154 (`yue_wang`) |
-| Seasonal Kendall | 0.280 | 0.160 (`block_bootstrap`, 100 runs) |
+| Method | Rejection, no correction | Rejection, with correction | Slope-interval coverage, with correction |
+|---|---|---|---|
+| D-global | 0.306 | 0.154 (`yue_wang`) | **0.846** |
+| Seasonal Kendall | 0.280 | 0.160 (`block_bootstrap`, 100 runs) | 0.950 |
 
-The decomposition does not make it worse. The existing corrections under-correct at this strength for both tests. The coverage rule (≥ 0.90 with `yue_wang`) fails at 0.846. It is a limitation of the existing autocorrelation options, not of `decompose`, but the pre-registered rule counts it as a failure.
+- **Rejection rates.** Without correction the two tests are similar (0.31 vs 0.28), so deseasonalising does not inflate the rejection rate. With their corrections, both still over-reject (about 0.15–0.16).
+- **Slope intervals.** They differ. Seasonal Kendall's block-bootstrap interval covers (0.95). D-global's `yue_wang` interval does not (0.846): `yue_wang` inflates Var(S) using the ACF of the Sen-detrended series and under-corrects at this strength.
+- **Not tested:** D-global with `autocorr_method='block_bootstrap'`, because the plan specified `yue_wang`.
+- **Verdict:** the coverage rule fails as pre-registered.
 
 ## Options for the author (nothing has been changed)
 
@@ -83,7 +86,7 @@ The decomposition does not make it worse. The existing corrections under-correct
 2. **Heavy censoring (Failure 2).**
    - Document that the deseasonalised trend test becomes conservative and loses power at high censoring, and recommend Seasonal Kendall there. That recommendation is already the default advice.
    - Optionally, `deseasonalized_trend_test` could warn when the share of undeterminable pairs rises sharply after deseasonalising.
-3. **Strong autocorrelation (Failure 3).** Accept as a known limitation shared with Seasonal Kendall, or revisit MannKS's autocorrelation corrections separately. That would be a change to existing functions and outside this module.
+3. **Strong autocorrelation (Failure 3).** Recommend `autocorr_method='block_bootstrap'`, not `'yue_wang'`, for the deseasonalised test when the remainder is autocorrelated. Its interval coverage must be validated on a new AR design before that recommendation is claimed. Over-rejection under strong autocorrelation (about 0.15) affects Seasonal Kendall's block bootstrap too, and is a limitation of the existing MannKS options.
 4. **Part A rule.** The 15 other records pass (1.019). Any decision to relax or keep the rule is the author's.
 
 The validated-performance claim in brief §7 ("validated Type I error and slope-interval coverage under the designs tested") **cannot be made** on these results.

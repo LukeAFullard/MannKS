@@ -164,7 +164,9 @@ def part_b(lines, verdicts):
                 st['rate_yw'] = float(Y.reject.mean())
                 st['cover_yw'] = float(((Y.lo <= beta) & (beta <= Y.hi)).mean())
                 bb = ok[ok['SK_bb'].notna()] if 'SK_bb' in ok else ok.iloc[:0]
-                st['sk_bb_rate'] = float(pd.DataFrame(list(bb['SK_bb'])).reject.mean()) if len(bb) else np.nan
+                BB = pd.DataFrame(list(bb['SK_bb'])) if len(bb) else None
+                st['sk_bb_rate'] = float(BB.reject.mean()) if len(bb) else np.nan
+                st['sk_bb_cover'] = float(((BB.lo <= beta) & (beta <= BB.hi)).mean()) if len(bb) else np.nan
                 st['sk_bb_n'] = len(bb)
         if c >= 15 and len(ok):
             st.update(m=len(ok), tv=float((ok.mode_used == 'time_varying').mean()),
@@ -223,7 +225,7 @@ def part_b(lines, verdicts):
                      f"{fmt(s.get('p_holm'))} | {s['sec']:.2f} |")
     lines += ['', f"B08 with autocorrelation correction: D-global (`yue_wang`) rejection {ar['rate_yw']:.3f}, "
               f"coverage {ar['cover_yw']:.3f}; SK (`block_bootstrap`, first {ar['sk_bb_n']} runs) rejection "
-              f"{fmt(ar['sk_bb_rate'])}.", '',
+              f"{fmt(ar['sk_bb_rate'])}, coverage {fmt(ar['sk_bb_cover'])}.", '',
               f"Auto mode: B15 (constant seasonality) chose time-varying in {stats[15]['tv']:.1%} of "
               f"{stats[15]['m']} runs; B16 (evolving seasonality, descriptive) in {stats[16]['tv']:.1%} of "
               f"{stats[16]['m']} runs. Failed bootstrap replicates: {stats[15]['auto_failed'] + stats[16]['auto_failed']}.",
@@ -244,16 +246,17 @@ def part_b(lines, verdicts):
     ax.set_xlabel('rejection rate (B12–B14: power)', color=INK2, fontsize=9)
     ax.set_title('Rejection rate (band: 0.03–0.07)', color=INK, fontsize=10, loc='left')
     style(ax)
-    ax.legend(frameon=False, fontsize=8, loc='lower right')
+    ax.legend(frameon=False, fontsize=8, loc='upper right')
     ax = axes[1]
     ax.axvline(0.90, color=GREY, lw=1, ls='--')
     ax.axvline(0.95, color=GREY, lw=1)
-    ax.scatter([stats[c]['sk_cover'] for c in cells], y, s=36, color=ORANGE, zorder=3,
+    ax.scatter([stats[c]['sk_bb_cover'] if c == 8 else stats[c]['sk_cover'] for c in cells], y, s=36,
+               color=ORANGE, zorder=3,
                edgecolor='white', linewidth=1.5)
     ax.scatter([stats[c]['cover_yw'] if c == 8 else stats[c]['cover'] for c in cells], y, s=36,
                color=BLUE, zorder=4, edgecolor='white', linewidth=1.5)
     ax.set_xlabel('95% slope-interval coverage (dashed: 0.90 minimum)', color=INK2, fontsize=9)
-    ax.set_title('Coverage (B08: with autocorrelation correction)', color=INK, fontsize=10, loc='left')
+    ax.set_title('Coverage (B08: with autocorrelation correction for both)', color=INK, fontsize=10, loc='left')
     style(ax)
     fig.tight_layout()
     fig.savefig(FIG / 'part_b.png', dpi=150)
