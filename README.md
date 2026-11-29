@@ -13,6 +13,8 @@
 
 ```bash
 pip install mannks
+# Optional extra for censored seasonal-trend decomposition (adds ndimpute):
+pip install "mannks[censored]"
 ```
 
 **Requirements:** Python 3.9+, NumPy, Pandas (≥ 2.2), SciPy, Matplotlib, Seaborn, Piecewise-Regression
@@ -40,6 +42,7 @@ Use this package when your data has:
 
 | Version | Highlights | Learn more |
 | :--- | :--- | :--- |
+| **0.8.0** | **Opt-in seasonal-trend decomposition (`decompose`).** STL-type robust harmonic + local-linear decomposition built for irregular sampling, gaps, outliers, and censored non-detects (via optional `mannks[censored]` / `ndimpute`, keeping non-detects censored in `deseasonalized_series()`), with time-varying/auto seasonal modes, block-bootstrap bands, five-panel plotting (`plot_decomposition`), and experimental `deseasonalized_trend_test`. Also fixes the upper slope confidence limit with `ci_method='lwp'` (the +1 on M2, Gilbert 1987 eq. 16.8, which LWP-TRENDS v2502 omits; confirmed by its maintainers). No existing defaults change. | [Changelog](https://github.com/LukeAFullard/MannKS/blob/main/CHANGELOG.md) · [Methodology](https://github.com/LukeAFullard/MannKS/blob/main/decomposition.md) · [Example 38](https://github.com/LukeAFullard/MannKS/tree/main/Examples/38_Seasonal_Trend_Decomposition) · [Example 39](https://github.com/LukeAFullard/MannKS/tree/main/Examples/39_Seasonal_Decomposition_Airline_Passengers) · [Validation](https://github.com/LukeAFullard/MannKS/tree/main/validation/53_Decomposition) |
 | **0.7.2** | **Segmented trend audit, R validation & robustness release.** Scale-invariant deterministic multi-start Phase-1 optimization, deterministic AR(1) ESS penalty (`autocorr_penalty='auto'`), working `'bic'`/`'mbic'`/`'aic'` criteria, `min_segment_size=5` enforcement in Phase-1 and block-bootstrap bagging, exact Phase-2 parity with `trend_test` and LWP-TRENDS, RNG isolation, timezone-aware datetime preservation, and external validation against CRAN `segmented` and `LWP-TRENDS v2502`. | [Changelog](https://github.com/LukeAFullard/MannKS/blob/main/CHANGELOG.md) · [R Parity Report](https://github.com/LukeAFullard/MannKS/blob/main/validation/r_parity/segmented_parity_report.md) |
 | **0.7.1** | **Corrected dependency minimums.** Packaging-only release: requires `scipy >= 1.10`, `matplotlib >= 3.6.0` and `seaborn >= 0.13.0`, the lowest versions on which the full test suite passes. No library code or numerical results changed from 0.7.0. | [Changelog](https://github.com/LukeAFullard/MannKS/blob/main/CHANGELOG.md) |
 | **0.7.0** | **Generalized Quantile-Kendall trend analysis.** Frequency-agnostic order-statistic trend tests generalizing USGS EGRET to arbitrary frequencies (daily, weekly, monthly, multi-year blocks), censored data with ATS slope estimation, coverage filtering, sampling frequency drift protection (`equalize='thin'`/`'aggregate'`), permutation field significance, and dual normal Z / probability plotting (`plot_quantile_trend`). | [Changelog](https://github.com/LukeAFullard/MannKS/blob/main/CHANGELOG.md) · [Methodology](https://github.com/LukeAFullard/MannKS/blob/main/quantile_kendall.md) · [Quantile Guide](https://github.com/LukeAFullard/MannKS/blob/main/Examples/Detailed_Guides/quantile_trend_guide.md) · [Example 36](https://github.com/LukeAFullard/MannKS/tree/main/Examples/36_Quantile_Kendall) · [Example 37](https://github.com/LukeAFullard/MannKS/tree/main/Examples/37_Monthly_Censored_Quantile_Kendall) · [Validation](https://github.com/LukeAFullard/MannKS/tree/main/validation/43_Quantile_Kendall) |
@@ -119,6 +122,7 @@ Confidence: 99.23%
 - **Segmented Trends**: Automatically detect breakpoints and analyze trends in segments with `segmented_trend_test`. See [Example 32](https://github.com/LukeAFullard/MannKS/tree/main/Examples/32_Segmented_Regression).
 - **Block Bootstrap**: Robust trend testing for autocorrelated data with automatic ACF-based block size selection. See [bootstrap.md](https://github.com/LukeAFullard/MannKS/blob/main/bootstrap.md) for details and [Example 29](https://github.com/LukeAFullard/MannKS/tree/main/Examples/29_Block_Bootstrap_Autocorrelation).
 - **Generalized Quantile-Kendall Trends**: Evaluate divergent trends across all quantiles (e.g. increasing flood peaks vs declining drought baseflows) with `quantile_trend_test` and `plot_quantile_trend`. See [quantile_kendall.md](https://github.com/LukeAFullard/MannKS/blob/main/quantile_kendall.md) for methodology, the [Quantile Trend Guide](https://github.com/LukeAFullard/MannKS/blob/main/Examples/Detailed_Guides/quantile_trend_guide.md), and [Example 36](https://github.com/LukeAFullard/MannKS/tree/main/Examples/36_Quantile_Kendall).
+- **Seasonal-Trend Decomposition (opt-in)**: Describe and visualise seasonality, and deseasonalise irregular, censored series for segmented or rolling trend analyses, with `decompose` (robust harmonic + local-regression decomposition; non-detects stay censored). Seasonal Kendall remains the recommended seasonal trend test; the trend test on the deseasonalised series is experimental. See [decomposition.md](https://github.com/LukeAFullard/MannKS/blob/main/decomposition.md), [Example 38](https://github.com/LukeAFullard/MannKS/tree/main/Examples/38_Seasonal_Trend_Decomposition), and [Example 39](https://github.com/LukeAFullard/MannKS/tree/main/Examples/39_Seasonal_Decomposition_Airline_Passengers).
 
 
 ---
@@ -221,6 +225,7 @@ See the [Large Dataset Guide](https://github.com/LukeAFullard/MannKS/blob/main/E
 - **[Large Dataset Analysis](https://github.com/LukeAFullard/MannKS/blob/main/Examples/Detailed_Guides/large_dataset_guide.md)** - Fast mode, accuracy and performance
 - **[Quantile-Kendall Methodology](https://github.com/LukeAFullard/MannKS/blob/main/quantile_kendall.md)** - What, why, how, and full options for Quantile-Kendall analysis
 - **[Quantile Trend Analysis](https://github.com/LukeAFullard/MannKS/blob/main/Examples/Detailed_Guides/quantile_trend_guide.md)** - Practical recipes, parameter reference, and pitfalls
+- **[Seasonal-Trend Decomposition](https://github.com/LukeAFullard/MannKS/blob/main/decomposition.md)** - Methodology, non-detect handling, limitations, and API reference for `decompose`
 
 ### Examples
 The [Examples](https://github.com/LukeAFullard/MannKS/blob/main/Examples/README.md) folder contains step-by-step tutorials from basic to advanced usage.
@@ -230,7 +235,7 @@ The [Examples](https://github.com/LukeAFullard/MannKS/blob/main/Examples/README.
 ## 🔬 Validation
 
 Validated against:
-- **LWP-TRENDS R script (v2502)**, run live via `Rscript`. With the LWP settings (`alpha=0.1`, `mk_test_method='lwp'`, `ci_method='lwp'`, `sens_slope_method='lwp'`, `tau_method='a'`, `tie_break_method='lwp'`, `agg_method='lwp'`), S, Var(S), Z, p, C, Cd, tau, the Sen slope and its confidence interval, and `sen_probability` agree to 1e-6 (relative). This holds on synthetic edge cases and on the LWP example data sets. The documented exceptions are cases where LWP-TRENDS declines to compute, and fast-mode sampling. Frozen R reference values are tested in `tests/test_lwp_parity.py`.
+- **LWP-TRENDS R script (v2502)**, run live via `Rscript`. With the LWP settings (`alpha=0.1`, `mk_test_method='lwp'`, `ci_method='lwp'`, `sens_slope_method='lwp'`, `tau_method='a'`, `tie_break_method='lwp'`, `agg_method='lwp'`), S, Var(S), Z, p, C, Cd, tau, the Sen slope and its confidence interval, and `sen_probability` agree to 1e-6 (relative). Since 0.8.0 there is one intentional difference: MannKS applies the +1 on the upper rank of the confidence interval (Gilbert 1987, eq. 16.8). LWP-TRENDS v2502 omits it, and its maintainers have confirmed this is an error. Computed without the +1, the upper limit still reproduces the R value exactly, and the parity tests check this. This holds on synthetic edge cases and on the LWP example data sets. The documented exceptions are cases where LWP-TRENDS declines to compute, and fast-mode sampling. Frozen R reference values are tested in `tests/test_lwp_parity.py`.
 - **NADA::cenken** (Akritas-Theil-Sen): agreement within NADA's own bisection tolerance (median 0.3%).
 - **Exact permutation distributions and Monte Carlo** (Type-I error, CI coverage, slope bias).
 

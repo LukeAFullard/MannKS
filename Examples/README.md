@@ -97,6 +97,10 @@ To run the examples yourself, install the package and `tabulate` (used to print 
     *   **Goal:** Learn how to detect divergent trends across distribution quantiles (flood peaks vs drought baseflows, winter runoff pulses) and protect against sampling frequency drift traps.
 *   [**Example 37: Monthly Sampled Data with Missing Values & Censoring**](./37_Monthly_Censored_Quantile_Kendall/README.md)
     *   **Goal:** Apply Quantile-Kendall to real-world monthly monitoring datasets (10–25 years), handling missing sampling visits, incomplete block dropping, changing detection limits, and divergent risk regimes.
+*   [**Example 38: Trend, Seasonal Cycle and Remainder of an Irregular Record**](./38_Seasonal_Trend_Decomposition/README.md)
+    *   **Goal:** Use `decompose` on 45 years of unevenly sampled Patuxent River phosphorus to see *when* the level changed (a 75% fall in 1985–1990), compared with the single slope of Seasonal Kendall, handle multi-detection-limit non-detects without substitution, and see why statsmodels' STL struggles with uneven sampling.
+*   [**Example 39: Seasonal Decomposition Beyond Water Quality (Airline Passengers)**](./39_Seasonal_Decomposition_Airline_Passengers/README.md)
+    *   **Goal:** Decompose the classic monthly airline-passenger series (1949–1960): growth and the summer peak on the log scale, the same answer as statsmodels' STL on complete data, and a much smaller change than STL when months are missing.
 
 ## Detailed Guides
 
@@ -115,3 +119,4 @@ In addition to the practical examples, the following deep-dive guides are availa
 *   [**Segmented Trend Analysis Guide**](./Detailed_Guides/segmented_trend_guide.md): Structural breakpoint detection.
 *   [**Large Dataset Analysis Guide**](./Detailed_Guides/large_dataset_guide.md): Strategies for analyzing big data.
 *   [**Quantile Trend Analysis Guide**](./Detailed_Guides/quantile_trend_guide.md): Frequency-agnostic quantile trend testing, block standardization, and sampling drift protection (see also [Quantile-Kendall Statistical Methodology](../quantile_kendall.md)).
+*   [**Seasonal-Trend Decomposition Guide**](../decomposition.md): Methodology, non-detect handling, limitations, and API reference for `decompose`.

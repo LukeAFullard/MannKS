@@ -75,7 +75,8 @@ def _ci_reference(slopes, var_s, alpha, method, total_pairs):
     c = norm.ppf(1 - alpha / 2) * np.sqrt(var_s)
     r1, r2 = (n_pop - c) / 2 / n_pop * n_s, (n_pop + c) / 2 / n_pop * n_s
     if method == 'lwp':
-        return tuple(np.interp([r1, r2], np.arange(1, n_s + 1), v))
+        # upper limit at 1-based rank M2 + 1 (Gilbert 1987 eq. 16.8), as 'direct'
+        return tuple(np.interp([r1, r2 + 1], np.arange(1, n_s + 1), v))
     return (v[int(np.clip(np.round(r1 - 1), 0, n_s - 1))],
             v[int(np.clip(np.round(r2), 0, n_s - 1))])
 

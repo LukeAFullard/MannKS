@@ -20,9 +20,11 @@ def test_confidence_intervals_lwp_method():
     assert lower_ci_direct != lower_ci_lwp
     assert upper_ci_direct != upper_ci_lwp
 
-    # And the LWP results should be the result of interpolation
+    # And the LWP results should be the result of interpolation, at ranks
+    # M1 = 1.61 and M2 + 1 = 9.39 (Gilbert 1987 eq. 16.8; LWP-TRENDS v2502
+    # omitted the +1, giving 8.39 before MannKS 0.8.0)
     assert lower_ci_lwp == pytest.approx(1.61, abs=0.01)
-    assert upper_ci_lwp == pytest.approx(8.39, abs=0.01)
+    assert upper_ci_lwp == pytest.approx(9.39, abs=0.01)
 
 def test_sens_estimator_censored_ambiguity_logic():
     """

@@ -700,8 +700,10 @@ def _confidence_intervals(slopes, var_s, alpha, method='direct', total_pairs=Non
 
     The 1-based ranks of the limits among the N usable slopes are
     ``M1 = (N - Z_{1-alpha/2} * sqrt(Var(S))) / 2`` and
-    ``M2 = (N + Z_{1-alpha/2} * sqrt(Var(S))) / 2 + 1`` (Gilbert 1987, eq. 16.8;
-    LWP-TRENDS omits the +1 on ``M2`` when interpolating over 1..N).
+    ``M2 = (N + Z_{1-alpha/2} * sqrt(Var(S))) / 2 + 1`` (Gilbert 1987, eq. 16.8).
+    Both methods apply the +1 on ``M2``.  (LWP-TRENDS v2502 omits it in its
+    interpolated interval; its maintainers have confirmed this is an error.
+    MannKS < 0.8.0 reproduced that omission in ``method='lwp'``.)
 
     Args:
         slopes: Array of slopes (all pairs, or a random sample of pairs).
@@ -709,7 +711,8 @@ def _confidence_intervals(slopes, var_s, alpha, method='direct', total_pairs=Non
         var_s: Variance of the Mann-Kendall S statistic.
         alpha: Significance level (two-sided interval of level 1 - alpha).
         method: 'direct' (nearest rank, symmetric Gilbert 1987 M1/M2) or 'lwp'
-            (linear interpolation between LWP-TRENDS RL and RU ranks).
+            (linear interpolation at ranks M1 and M2 + 1, as LWP-TRENDS
+            but with the +1 on M2).
         total_pairs: Number of possible pairs when ``slopes`` is a random
             sample; None when ``slopes`` holds every pair.
     """
@@ -738,7 +741,9 @@ def _confidence_intervals(slopes, var_s, alpha, method='direct', total_pairs=Non
             r = min(max(r, 1.0), float(n_sample))
             f = int(np.floor(r))
             return r, f - 1, min(f, n_sample - 1)
-        (r1, a1, b1), (r2, a2, b2) = bracket(rank1), bracket(rank2)
+        # Upper limit at the 1-based rank M2 + 1 (Gilbert 1987 eq. 16.8), with
+        # the +1 applied in sample ranks as in method='direct'.
+        (r1, a1, b1), (r2, a2, b2) = bracket(rank1), bracket(rank2 + 1)
         valid_slopes.partition(sorted({a1, b1, a2, b2}))
         def interp(r, a, b):
             lo_v, hi_v = valid_slopes[a], valid_slopes[b]

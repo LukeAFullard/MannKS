@@ -56,11 +56,26 @@ def _run_lwp_mode(case):
 
 
 @pytest.mark.parametrize('case', FIXTURES['wrapper'], ids=lambda c: c['case'])
-def test_wrapper_matches_lwp_trends(case):
+def test_wrapper_matches_lwp_trends(case, lwp_ci_capture):
+    """
+    Every output matches LWP-TRENDS v2502 except the upper slope limit.
+    LWP-TRENDS v2502 omits the +1 on the upper rank M2 (Gilbert 1987,
+    eq. 16.8); its maintainers have confirmed this is an error.  MannKS
+    >= 0.8.0 applies the +1, so the upper limit is checked in two steps:
+    without the +1 it reproduces the R value exactly (as MannKS < 0.8.0 did),
+    and MannKS returns the value at rank M2 + 1.
+    """
+    from conftest import lwp_upper_limits
+    from MannKS._helpers import _get_slope_scaling_factor
     r = _run_lwp_mode(case)
     fields = {'S': 's', 'VarS': 'var_s', 'tau': 'Tau', 'Z': 'z', 'p': 'p', 'C': 'C', 'Cd': 'Cd',
-              'slope': 'slope', 'lower_ci': 'lower_ci', 'upper_ci': 'upper_ci',
+              'slope': 'slope', 'lower_ci': 'lower_ci',
               'prop_censored': 'prop_censored', 'sen_probability': 'sen_probability'}
+    call = [c for c in lwp_ci_capture if c['method'] == 'lwp'][-1]
+    old_upper, new_upper = lwp_upper_limits(call)
+    k = _get_slope_scaling_factor('year')
+    assert old_upper * k == pytest.approx(case['R']['upper_ci'], rel=REL_TOL)
+    assert float(r.upper_ci) == pytest.approx(new_upper * k, rel=1e-12)
     for rkey, pkey in fields.items():
         expected = case['R'][rkey]
         got = float(getattr(r, pkey))

@@ -1219,3 +1219,207 @@ def plot_quantile_trend(
 
 
 plot_quantile_kendall = plot_quantile_trend
+
+
+def plot_decomposition(result, save_path=None, axes=None, scale=None):
+    """
+    Plot a :func:`MannKS.decompose` result.
+
+    Five panels: the data with the fitted trend + seasonal, the trend (with
+    bootstrap bands when available), the seasonal component, the remainder
+    (samples set aside as outliers marked), and the seasonal cycle through the
+    year.  Curves are drawn on a dense time grid and are not drawn across
+    sampling gaps of more than a year.
+
+    Args:
+        result: The ``DecompositionResult`` returned by ``decompose``.
+        save_path: Path or file-like object to save the plot.  If ``None``,
+            returns ``(fig, axes)`` without saving or closing the figure.
+        axes: Optional sequence of five existing matplotlib Axes.
+        scale: ``'original'`` (default when ``transform='log'``) shows
+            concentrations: data and trend in the data's units on a log axis,
+            the seasonal component as % above/below the typical level, and the
+            remainder as data / fit.  ``'transformed'`` shows everything on the
+            fitting (log) scale.
+
+    Returns:
+        ``(fig, axes)`` when ``save_path is None``, otherwise ``None``.
+    """
+    import calendar as _cal
+    import numpy as _np
+    from . import _decompose as _dd
+
+    if scale is None:
+        scale = 'original' if result.transform == 'log' else 'transformed'
+    if scale not in ('original', 'transformed'):
+        raise ValueError("`scale` must be 'original' or 'transformed'.")
+    if scale == 'original' and result.transform != 'log':
+        raise ValueError("scale='original' needs transform='log'.")
+    orig = scale == 'original'
+
+    if axes is None:
+        fig, axes = plt.subplots(5, 1, figsize=(10, 14), constrained_layout=True)
+        created = True
+    else:
+        axes = list(axes)
+        if len(axes) != 5:
+            raise ValueError("`axes` must contain exactly five Axes.")
+        fig = axes[0].figure
+        created = False
+
+    t = result.t_years
+    s_ = result.settings
+    is_dt = bool(s_.get('is_datetime'))
+
+    def X(ty):
+        """Decimal years -> plotting x (datetimes for datetime input)."""
+        ty = _np.asarray(ty, dtype=float)
+        if not is_dt:
+            return ty
+        sec = _np.round((ty - 2000.0) * 365.2425 * 86400.0).astype('int64')
+        return _np.datetime64('2000-01-01T00:00:00') + sec.astype('timedelta64[s]')
+
+    level = (lambda v: _np.exp(v)) if orig else (lambda v: v)
+    pct = (lambda v: 100.0 * (_np.exp(v) - 1.0)) if orig else (lambda v: v)
+    ylab = 'value' if orig else ('ln(value)' if result.transform == 'log' else 'value')
+    slab = '% above / below typical' if orig else ylab
+
+    # Smooth curves on a dense grid; lines are broken across sampling gaps > 1 year.
+    grid = _np.linspace(t[0], t[-1], max(500, int((t[-1] - t[0]) * 52)))
+    tu, first = _np.unique(t, return_index=True)
+    pos = _np.clip(_np.searchsorted(tu, grid), 1, tu.size - 1)
+    left, right = tu[pos - 1], tu[pos]
+    in_gap = (right - left > 1.0) & (grid > left) & (grid < right)
+    g_trend = _np.interp(grid, tu, _np.asarray(result.trend)[first])
+    g_seas = s_['seasonal_model'].evaluate(s_['coef'], grid)
+    g_trend[in_gap] = _np.nan
+    g_seas[in_gap] = _np.nan
+
+    def _gapped(y):
+        """Per-observation series with a NaN inserted inside gaps > 1 year."""
+        y = _np.asarray(y, dtype=float)
+        out_t, out_y = [t[0]], [y[0]]
+        for k in range(1, t.size):
+            if t[k] - t[k - 1] > 1.0:
+                out_t.append(0.5 * (t[k] + t[k - 1]))
+                out_y.append(_np.nan)
+            out_t.append(t[k])
+            out_y.append(y[k])
+        return X(out_t), _np.asarray(out_y)
+
+    cens = _np.asarray(result.censored, dtype=bool)
+    lt = cens & (_np.asarray(result.cen_type) == 'lt')
+    gt = cens & (_np.asarray(result.cen_type) == 'gt')
+    det = ~cens
+    xt = X(t)
+
+    ax = axes[0]
+    ax.plot(xt[det], level(result.values[det]), '.', color='0.55', ms=3, label='samples')
+    if lt.any():
+        ax.plot(xt[lt], level(result.values[lt]), 'v', mfc='none', color='tab:blue', ms=5,
+                label='non-detect (<limit)')
+    if gt.any():
+        ax.plot(xt[gt], level(result.values[gt]), '^', mfc='none', color='tab:purple', ms=5,
+                label='>limit')
+    ax.plot(X(grid), level(g_trend + g_seas), '-', color='tab:orange', lw=1, label='trend + seasonal')
+    ax.set_ylabel(ylab)
+    ax.set_title('Data and fit')
+    ax.legend(loc='best', fontsize=8)
+
+    ax = axes[1]
+    if result.trend_low is not None:
+        xx, lo = _gapped(level(result.trend_low))
+        ax.fill_between(xx, lo, _gapped(level(result.trend_high))[1], color='tab:orange', alpha=0.25,
+                        lw=0, label='95% pointwise band')
+    if result.trend_simul_low is not None:
+        ax.plot(*_gapped(level(result.trend_simul_low)), ':', color='tab:orange', lw=1,
+                label='95% simultaneous band')
+        ax.plot(*_gapped(level(result.trend_simul_high)), ':', color='tab:orange', lw=1)
+    ax.plot(X(grid), level(g_trend), '-', color='tab:orange', lw=1.8, label='trend')
+    ax.set_ylabel('typical ' + ylab if orig else ylab)
+    ax.set_title('Trend (typical level, seasonal cycle removed)' if orig else 'Trend')
+    ax.legend(loc='best', fontsize=8)
+
+    ax = axes[2]
+    if result.seasonal_low is not None:
+        ax.vlines(xt, pct(result.seasonal_low), pct(result.seasonal_high), color='tab:green',
+                  alpha=0.3, lw=1, label='95% pointwise band (at sample dates)')
+    ax.plot(X(grid), pct(g_seas), '-', color='tab:green', lw=1, label='seasonal')
+    ax.axhline(0, color='0.6', lw=0.8)
+    ax.set_ylabel(slab)
+    mode = 'one shape for all years' if result.seasonal_mode_used == 'global' else 'shape changes over the years'
+    ax.set_title(f"Seasonal ({mode}, {result.n_harmonics_used} harmonic"
+                 f"{'s' if result.n_harmonics_used > 1 else ''})")
+    if result.seasonal_low is not None:
+        ax.legend(loc='best', fontsize=8)
+
+    ax = axes[3]
+    zero = _np.asarray(result.weights) == 0
+    if orig:
+        ax.axhline(1, color='0.6', lw=0.8)
+        rem = _np.exp(result.remainder)
+        ax.set_ylabel('data ÷ fit')
+    else:
+        ax.axhline(0, color='0.6', lw=0.8)
+        rem = _np.asarray(result.remainder)
+        ax.set_ylabel(ylab)
+    ax.plot(xt[~zero], rem[~zero], '.', color='0.45', ms=3, label='remainder')
+    if zero.any():
+        ax.plot(xt[zero], rem[zero], 'x', color='tab:red', ms=5, label='set aside as outlier')
+    ax.set_title('Remainder')
+    ax.legend(loc='best', fontsize=8)
+
+    ax = axes[4]
+    phase = _np.linspace(0, 1, 366)
+    doy_curve = phase * 365.2425 + 1
+    pts = pct((result.values - result.trend)[det])
+    pts_lab = '% above / below trend' if orig else 'data − trend'
+    ax.plot(_np.mod(t[det], 1.0) * 365.2425 + 1, pts, '.', color='0.7', ms=3, label=pts_lab)
+    if result.seasonal_mode_used == 'global':
+        curve = pct(_dd.harmonics(phase, s_['K']) @ s_['coef'])
+        ax.plot(doy_curve, curve, '-', color='tab:green', lw=2, label='seasonal cycle')
+        lo_c, hi_c = curve.min(), curve.max()
+    else:
+        years = result.seasonal_by_year['year'].to_numpy()
+        cmap = plt.get_cmap('viridis')
+        lo_c, hi_c = _np.inf, -_np.inf
+        for k, yr in enumerate(years):
+            mid = float(_np.clip(yr + 0.5, t[0], t[-1]))
+            c = s_['seasonal_model'].coef_at(s_['coef'], [mid])[0]
+            curve = pct(_dd.harmonics(phase, s_['K']) @ c)
+            lo_c, hi_c = min(lo_c, curve.min()), max(hi_c, curve.max())
+            lab = str(yr) if k in (0, len(years) - 1) else None
+            ax.plot(doy_curve, curve, '-', lw=1.2, color=cmap(k / max(1, len(years) - 1)), label=lab)
+    if pts.size:
+        q_lo, q_hi = _np.percentile(pts, [2.5, 97.5])
+        pad = 0.15 * (hi_c - lo_c + 1e-12)
+        ax.set_ylim(min(lo_c - pad, q_lo), max(hi_c + pad, q_hi))
+    ax.axhline(0, color='0.6', lw=0.8)
+    starts = _np.cumsum([1] + [_cal.monthrange(2001, m)[1] for m in range(1, 12)])
+    ax.set_xticks(starts + 14, [_cal.month_abbr[m] for m in range(1, 13)])
+    ax.set_xlim(1, 367)
+    ax.set_ylabel(slab)
+    ax.set_title('Seasonal cycle through the year')
+    ax.legend(loc='best', fontsize=8)
+
+    if orig:
+        from matplotlib.ticker import FuncFormatter, LogLocator, MaxNLocator
+        fmt = FuncFormatter(lambda v, _: f'{v:g}')
+        empty_fmt = FuncFormatter(lambda v, _: '')
+        for a in (axes[0], axes[1], axes[3]):
+            a.set_yscale('log')
+            ylo, yhi = a.get_ylim()
+            if ylo > 0 and yhi / ylo < 3.0:
+                a.yaxis.set_major_locator(MaxNLocator(nbins=5, steps=[1, 2, 2.5, 5, 10]))
+                a.yaxis.set_minor_locator(LogLocator(base=10, subs=()))
+            else:
+                a.yaxis.set_major_locator(LogLocator(base=10, subs=(1.0, 2.0, 5.0)))
+            a.yaxis.set_major_formatter(fmt)
+            a.yaxis.set_minor_formatter(empty_fmt)
+
+    if save_path is not None:
+        fig.savefig(save_path)
+        if created:
+            plt.close(fig)
+        return None
+    return fig, axes
