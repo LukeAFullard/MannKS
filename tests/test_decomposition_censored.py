@@ -188,3 +188,79 @@ def test_mixed_censoring_ros_converges():
     gt = res.cen_type == 'gt'
     assert np.all(res.fitted_values[lt] <= res.values[lt] + 1e-12)
     assert np.all(res.fitted_values[gt] >= res.values[gt] - 1e-12)
+
+
+# ---------------------------------------------------------------- round-2 rules
+def test_censored_weights_use_the_limit_only():
+    from MannKS._decompose import censored_weights
+    mu = np.zeros(6)
+    s = 1.0
+    lim = np.array([-0.5, -1.2, 0.3, 0.5, 1.2, 0.0])
+    cens = np.array([True, True, True, True, True, False])
+    ct = np.array(['lt', 'lt', 'lt', 'gt', 'gt', 'not'])
+    w = censored_weights(lim, mu, cens, ct, s)
+    # '<-0.5': limit inside the cut-off -> 1 (whatever its imputed value);
+    # '<-1.2': limit beyond the cut-off -> 0; '<0.3' above the fit -> 1;
+    # '>0.5' -> 1; '>1.2' -> 0; detected rows are not set here.
+    np.testing.assert_array_equal(w, [1, 0, 1, 1, 0, 1])
+
+
+def test_anomalous_non_detects_get_zero_weight():
+    pytest.importorskip("ndimpute")
+    rng = np.random.default_rng(40)
+    t = np.sort(2000 + rng.uniform(0, 15, 200))
+    x = 0.02 * (t - 2000) + 0.6 * np.cos(2 * np.pi * t) + rng.normal(0, 0.25, t.size)
+    bad = rng.choice(t.size, 8, replace=False)          # '<DL' far below the series
+    keep = np.setdiff1d(np.arange(t.size), bad)
+    clean = _quiet(MannKS.decompose, np.exp(x[keep]), t[keep], n_harmonics=1)  # without them
+    dl = x.copy()
+    dl[bad] = x[bad] - 3.0
+    cens = np.zeros(t.size, bool)
+    cens[bad] = True
+    res = _quiet(MannKS.decompose, _frame(np.exp(x), np.exp(dl), cens), t, n_harmonics=1)
+    assert np.all(res.weights[np.isin(res.order, bad)] == 0)
+    assert res.diagnostics['n_censored_zero_weight'] == 8
+    on_kept = ~np.isin(res.order, bad)
+    assert np.max(np.abs(res.trend[on_kept] - clean.trend)) < 0.02
+    assert any('zero weight' in m for m in res.warnings)
+
+
+def test_trend_test_guards_censoring():
+    pytest.importorskip("ndimpute")
+    t, x, dl, cens = _design_trough(1)                   # ~50% censored
+    res = _quiet(MannKS.decompose, _frame(np.exp(x), np.exp(dl), cens), t, n_harmonics=1)
+    with pytest.warns(UserWarning, match='seasonal_trend_test'):
+        r = MannKS.deseasonalized_trend_test(res)
+    assert any('seasonal_trend_test' in m for m in r.warnings)
+    t2, x2, dl2, c2 = _design_two_dl(1)                   # ~30% but not > 30%? check share
+    res2 = _quiet(MannKS.decompose, _frame(np.exp(x2), np.exp(dl2), c2), t2, n_harmonics=1)
+    xd, _ = res2.deseasonalized_series()
+    from MannKS.decomposition import unorderable_pair_share
+    expect = c2.mean() > 0.30 or unorderable_pair_share(xd) > 0.40
+    with warnings.catch_warnings(record=True) as rec:
+        warnings.simplefilter('always')
+        MannKS.deseasonalized_trend_test(res2)
+    assert any('seasonal_trend_test' in str(w.message) for w in rec) == expect
+
+
+def test_trend_test_guards_autocorrelation():
+    rng = np.random.default_rng(41)
+    t = np.array([2000 + y + (m + 0.5) / 12 for y in range(20) for m in range(12)])
+    e = np.zeros(t.size)
+    for i in range(1, t.size):
+        e[i] = 0.8 * e[i - 1] + 0.3 * rng.normal()
+    res = _quiet(MannKS.decompose, 0.5 * np.cos(2 * np.pi * t) + e, t, transform='none')
+    assert abs(res.diagnostics['acf1_remainder']) > 0.3
+    with warnings.catch_warnings(record=True) as rec:
+        warnings.simplefilter('always')
+        MannKS.deseasonalized_trend_test(res)
+    msgs = [str(w.message) for w in rec]
+    assert any("use autocorr_method='block_bootstrap'" in m for m in msgs)
+    assert any('over-reject' in m for m in msgs)
+    with warnings.catch_warnings(record=True) as rec:
+        warnings.simplefilter('always')
+        MannKS.deseasonalized_trend_test(res, autocorr_method='block_bootstrap', n_bootstrap=50,
+                                         random_state=0)
+    msgs = [str(w.message) for w in rec]
+    assert any('over-reject' in m for m in msgs)
+    assert not any("use autocorr_method='block_bootstrap'" in m for m in msgs)

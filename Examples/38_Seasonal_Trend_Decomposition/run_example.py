@@ -85,7 +85,7 @@ def main():
           "res.plot(save_path='decomposition.png')",
           '',
           '# Trend test on the deseasonalised series (censored values stay censored):',
-          "ds = MannKS.deseasonalized_trend_test(res, slope_scaling='year')",
+          "ds = MannKS.deseasonalized_trend_test(res, slope_scaling='year')   # experimental",
           '# ...equivalent to:',
           '# xd, td = res.deseasonalized_series(); MannKS.trend_test(xd, td, slope_scaling="year")',
           '```', '', '## Seasonal description', '', '| Quantity | Value |', '|---|---|']
@@ -95,7 +95,8 @@ def main():
            'triangles at their detection limit), the trend, the seasonal component, the remainder '
            '(points with zero robustness weight marked), and the seasonal cycle by day of year.', '',
            '## Trend tests side by side', '',
-           'Both on ln(concentration), so the slope is in ln units per year (100 × slope ≈ % per year).', '',
+           '`deseasonalized_trend_test` is **experimental**; Seasonal Kendall is the recommended test. '
+          'Both are run on ln(concentration), so the slope is in ln units per year (100 × slope ≈ % per year).', '',
            '| Test | Trend | p | Slope (ln units / yr) | 95% CI |', '|---|---|---|---|---|']
     for name, r in tests:
         md.append(f'| {name} | {r.trend} | {r.p:.2g} | {r.slope:.4f} | '
@@ -112,8 +113,10 @@ def main():
            'or tested (`seasonal="auto"`) to change.',
            '- `n_boot > 0` adds block-bootstrap bands for trend and seasonal. They do not include '
            'smoothing bias at the record ends or inside long gaps.',
-           '- If the remainder is autocorrelated, consider `autocorr_method="yue_wang"` or '
-           '`"block_bootstrap"` in the trend test.', '']
+           '- If the remainder is autocorrelated, use `autocorr_method="block_bootstrap"` in the trend '
+           'test. Even corrected tests over-reject under strong autocorrelation.',
+           '- With heavy censoring (more than about 30 %), use Seasonal Kendall: the deseasonalised test '
+           'becomes conservative because the shifted detection limits overlap the detected values.', '']
     with open(os.path.join(OUT_DIR, 'README.md'), 'w') as fh:
         fh.write('\n'.join(md))
     print('\n'.join(md))

@@ -162,3 +162,18 @@ These were added after the note's first commit, each before the code that uses i
 - **Top-level descriptors in time-varying mode.** `seasonal_amplitude` and `seasonal_amplitude_ratio` are NaN, and the peak/trough days are `None`. The per-year values are in `seasonal_by_year`.
 - **Period-2 cycles in the imputation loop.** With `censored_method="ros"`, the imputation map is piecewise constant, because ROS plotting positions depend on the discrete rank order of residuals and limits. The loop can then fall into a period-2 cycle: in one mixed-censoring example, 2 of 46 values flipped by 0.003. When the new imputation equals the one two steps earlier within `impute_tol`, the loop takes the mid-point of the two states, runs a final backfit, counts the event in `diagnostics['convergence']['impute_cycles']` and adds an analysis note. Parametric imputation (the default) is smooth and was not seen to cycle.
 - **ndimpute cost.** Censored fits are dominated by ndimpute's censored maximum-likelihood fit (scipy `CensoredData`, about 30 ms per call at n ≈ 200; one call per imputation step). A censored global fit at n = 240 takes about 2.5–5 s, against about 0.06–0.2 s uncensored. This matters for the §6B budget (author decision B) and will be measured in the timing pilot.
+
+### Changes approved by the author after validation round 1 (2026-11-29)
+
+These respond to `04_findings.md`. They are validated in round 2 on new data, never on the round-1 designs or records.
+
+- **Censored robustness weights: the bound rule (amends brief §4.5).**
+  - A censored value gets weight 0 only when its *limit* alone puts its residual beyond the bisquare cut-off: `limit − fit ≤ −s` for `'lt'`, `limit − fit ≥ s` for `'gt'`. Otherwise it keeps weight 1.
+  - Its imputed value is never used for weighting.
+  - Zero-weight censored values are left out of the `ndimpute` residual fit, as zero-weight detected values already were, and keep their limit as working value.
+  - Implementation: `_decompose.censored_weights`. The count is in `diagnostics['n_censored_zero_weight']`, with a warning.
+- **Guards in `deseasonalized_trend_test`.**
+  - It warns when the censored share exceeds 0.30, or the share of non-orderable pairs exceeds 0.40 (`decomposition.unorderable_pair_share`, O(n log n)), and recommends `seasonal_trend_test`.
+  - It warns when |acf1| of the remainder exceeds 0.3, and recommends `autocorr_method='block_bootstrap'`, with the caveat that corrected tests still over-reject under strong autocorrelation.
+  - Guard messages are also appended to the result's `warnings`.
+- **`deseasonalized_trend_test` is marked experimental** in its docstring and in the docs until round 2 passes.

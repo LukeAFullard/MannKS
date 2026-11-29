@@ -69,25 +69,37 @@ class ResidualImputer:
     def conditional(self, x_lim, mu, w, stochastic=False, seed=None):
         """
         Impute censored residuals around ``mu``; returns new transformed-scale
-        values for the censored rows.  Detected rows with zero robustness
-        weight are excluded from the residual-distribution fit (passed as NaN).
+        values for the censored rows.  Rows with zero robustness weight are
+        excluded from the residual-distribution fit (passed as NaN): detected
+        outliers, and censored values whose limit alone places them beyond the
+        bisquare cut-off.  The latter are returned at their limit (a bound;
+        they carry no weight in the fit).
         """
-        resid = np.asarray(x_lim, dtype=float) - mu
-        drop = (~self.cens) & (np.asarray(w) == 0)
+        x_lim = np.asarray(x_lim, dtype=float)
+        w = np.asarray(w)
+        resid = x_lim - mu
+        drop = (~self.cens) & (w == 0)
         if np.any(drop):
             if np.sum(~self.cens & ~drop) >= _MIN_DETECTS:
                 resid = resid.copy()
                 resid[drop] = np.nan
             else:
                 self.used_all_detects += 1
+        drop_c = self.cens & (w == 0)
+        if np.any(drop_c):
+            resid = resid.copy()
+            resid[drop_c] = np.nan
         itype = 'stochastic' if stochastic else 'mean'
         kw = dict(method=self.method, dist='normal', impute_type=itype)
         if stochastic:
             kw['random_state'] = seed
         if self.method == 'ros':
             kw['right_impute_type'] = itype
+        if np.all(np.isnan(resid[self.cens])):  # every censored value carries zero weight
+            return x_lim[self.cens]
         imp = self._call(resid, **kw)
-        return mu[self.cens] + imp[self.cens]
+        out = mu[self.cens] + imp[self.cens]
+        return np.where(np.isnan(out), x_lim[self.cens], out)
 
     def diagnostics(self):
         return {'method': self.method, 'n_calls': self.n_calls, 'attrs': self.attrs,

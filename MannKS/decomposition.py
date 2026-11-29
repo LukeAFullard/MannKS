@@ -45,6 +45,14 @@ _FIELDS = [
 
 _Decomposition_Tuple = namedtuple('Decomposition', _FIELDS)
 
+# Guards for deseasonalized_trend_test (validation/53_Decomposition, round 1):
+# the deseasonalised test became very conservative at 50% censoring (shifted
+# limits make many more pairs non-orderable), and under strong autocorrelation
+# corrected tests still over-rejected.
+_CENSORED_SHARE_LIMIT = 0.30
+_UNORDERABLE_SHARE_LIMIT = 0.40
+_ACF1_LIMIT = 0.3
+
 
 class DecompositionResult(_Decomposition_Tuple):
     """
@@ -222,10 +230,14 @@ def _collect_warnings(diag, settings, notes):
     if diag['share_zero_weights'] > 0.10:
         msgs.append(f"{diag['share_zero_weights']:.0%} of detected values have zero robustness "
                     "weight (more than 10%).")
-    if np.isfinite(diag['acf1_remainder']) and abs(diag['acf1_remainder']) > 0.3:
-        msgs.append(f"Lag-1 autocorrelation of the remainder is {diag['acf1_remainder']:.2f}; "
-                    "consider autocorr_method='yue_wang' or 'block_bootstrap' in the follow-up "
-                    "trend test (burst sampling also inflates this value).")
+    if diag.get('n_censored_zero_weight', 0) > 0:
+        msgs.append(f"{diag['n_censored_zero_weight']} censored value(s) have a detection limit so far "
+                    "from the fitted level that the limit alone places them beyond the outlier "
+                    "cut-off; they were given zero weight (possible reporting or laboratory errors).")
+    if np.isfinite(diag['acf1_remainder']) and abs(diag['acf1_remainder']) > _ACF1_LIMIT:
+        msgs.append(f"Lag-1 autocorrelation of the remainder is {diag['acf1_remainder']:.2f}; use "
+                    "autocorr_method='block_bootstrap' in the follow-up trend test (burst sampling "
+                    "also inflates this value).")
     if diag['n_trend_widenings'] > 0:
         msgs.append(f"The trend window was widened at {diag['n_trend_widenings']} observation "
                     "time(s) to meet the minimum-support rules.")
@@ -647,6 +659,7 @@ def _decompose(x, t, censored_method, transform, n_harmonics, trend_span_years, 
         'phase_coverage': dict(cov, reason=reason),
         'bic': bics,
         'share_zero_weights': float(np.mean(w[det] == 0)),
+        'n_censored_zero_weight': int(np.sum(w[cens] == 0)),
         'acf1_remainder': acf1,
         'n_trend_widenings': int(np.sum(fit['widened'])),
         'n_local_constant_fallbacks': int(np.sum(fit['fallback'])),
@@ -689,9 +702,46 @@ def _decompose(x, t, censored_method, transform, n_harmonics, trend_span_years, 
     )
 
 
+def unorderable_pair_share(x: pd.DataFrame) -> float:
+    """
+    Share of pairs of observations that censoring makes impossible to order
+    (as the censored Kendall test scores them): two values censored in the
+    same direction, a '<L' value and a detected value below L, a '>L' value
+    and a detected value above L, or '<a' and '>b' with a > b.  Ties in time
+    are ignored.  O(n log n).
+    """
+    v = x['value'].to_numpy(dtype=float)
+    c = x['censored'].to_numpy(dtype=bool)
+    ct = np.asarray(x['cen_type']).astype(str)
+    n = v.size
+    if n < 2:
+        return 0.0
+    lt, gt = c & (ct == 'lt'), c & (ct == 'gt')
+    nl, ng = int(lt.sum()), int(gt.sum())
+    amb = nl * (nl - 1) / 2 + ng * (ng - 1) / 2
+    dv = np.sort(v[~c])
+    amb += np.searchsorted(dv, v[lt], side='left').sum()
+    amb += (dv.size - np.searchsorted(dv, v[gt], side='right')).sum()
+    amb += np.searchsorted(np.sort(v[gt]), v[lt], side='left').sum()
+    return float(amb / (n * (n - 1) / 2))
+
+
 def deseasonalized_trend_test(res: DecompositionResult, scale: str = 'transformed', **kwargs):
     """
     Run :func:`MannKS.trend_test` on ``res.deseasonalized_series(scale)``.
+
+    **Experimental.**  The Seasonal Kendall test (``seasonal_trend_test``)
+    remains the recommended trend test for seasonal data.  In validation the
+    deseasonalised test held its false-trend rate (0.04-0.07) under
+    independent noise with up to 25% censoring in the designs tested, but it
+    became very conservative at 50% censoring, and under strong
+    autocorrelation corrected tests still over-rejected; see
+    ``validation/53_Decomposition``.  Guards warn in those situations:
+
+    - more than 30% censored, or more than 40% of pairs non-orderable after
+      deseasonalising: use ``seasonal_trend_test``;
+    - |lag-1 autocorrelation of the remainder| > 0.3: use
+      ``autocorr_method='block_bootstrap'``.
 
     Censored values are passed as censored with their shifted limits, so the
     censored Kendall test and the Akritas-Theil-Sen slope are used.  With
@@ -713,4 +763,25 @@ def deseasonalized_trend_test(res: DecompositionResult, scale: str = 'transforme
                       "than on the original series.", UserWarning, stacklevel=2)
     from .trend_test import trend_test
     x, t = res.deseasonalized_series(scale)
-    return trend_test(x, t, **kwargs)
+    guards = []
+    cens_share = float(np.mean(x['censored'])) if len(x) else 0.0
+    unord = unorderable_pair_share(x) if np.any(x['censored']) else 0.0
+    if cens_share > _CENSORED_SHARE_LIMIT or unord > _UNORDERABLE_SHARE_LIMIT:
+        guards.append(f"{cens_share:.0%} of values are censored and {unord:.0%} of pairs cannot be "
+                      "ordered after deseasonalising (the shifted detection limits overlap the "
+                      "detected values). The deseasonalised test is conservative and loses power "
+                      "here; use seasonal_trend_test, which compares values within a season.")
+    acf1 = res.diagnostics.get('acf1_remainder', np.nan)
+    if np.isfinite(acf1) and abs(acf1) > _ACF1_LIMIT:
+        if kwargs.get('autocorr_method', 'none') != 'block_bootstrap':
+            guards.append(f"Lag-1 autocorrelation of the remainder is {acf1:.2f}; use "
+                          "autocorr_method='block_bootstrap'.")
+        guards.append("Under strong autocorrelation even corrected trend tests over-reject: in "
+                      "validation (AR(1) 0.6 at a monthly lag) corrected tests rejected 15-16% of "
+                      "series with no trend.")
+    for g in guards:
+        warnings.warn(g, UserWarning, stacklevel=2)
+    out = trend_test(x, t, **kwargs)
+    if guards:
+        out = out._replace(warnings=list(out.warnings) + guards)
+    return out

@@ -344,6 +344,25 @@ def backfit(t, x, w, seasonal, h, state=None, tol=1e-8, max_iter=50, min_pts=10)
 # ---------------------------------------------------------------------------
 # Fitting schedule (brief v2 section 4.5)
 # ---------------------------------------------------------------------------
+def censored_weights(x_lim, mu, cens, cen_type, s):
+    """
+    Robustness weights of censored values (bound rule).
+
+    A censored value is never weighted from its imputed value.  It gets weight
+    0 only when its *limit* alone guarantees a residual beyond the bisquare
+    cut-off ``s``: for '<DL', ``limit - fit <= -s`` (the true value is lower
+    still); for '>DL', ``limit - fit >= s``.  Otherwise weight 1.
+    """
+    w = np.ones(np.size(x_lim))
+    if cen_type is None or not np.any(cens):
+        return w
+    lim_r = np.asarray(x_lim, dtype=float) - mu
+    ct = np.asarray(cen_type).astype(str)
+    w[cens & (ct == 'lt') & (lim_r <= -s)] = 0.0
+    w[cens & (ct == 'gt') & (lim_r >= s)] = 0.0
+    return w
+
+
 def fit_pipeline(t, x_lim, cens, make_seasonal, cfg, imputer=None):
     """
     Robustness outer loop, imputation middle loop (to convergence), backfitting
@@ -412,7 +431,8 @@ def fit_pipeline(t, x_lim, cens, make_seasonal, cfg, imputer=None):
         else:
             u = r / s
             w_new = np.where(np.abs(u) < 1.0, (1.0 - u ** 2) ** 2, 0.0)
-        w_new[cens] = 1.0
+            w_new[cens] = censored_weights(x_lim, res['trend'] + res['seasonal'], cens,
+                                           imputer.status if has_cens else None, s)[cens]
         if np.max(np.abs(w_new - w)) < 1e-3:
             conv['weights_converged'] = True
             break
