@@ -4,7 +4,7 @@
 
 New, **opt-in** module. **No existing default or result changes**; the Seasonal Kendall test remains the recommended trend test for seasonal data. See [decomposition.md](decomposition.md) and [Example 38](Examples/38_Seasonal_Trend_Decomposition/README.md).
 
-* **`decompose(x, t, ...)`**: robust, censoring-aware harmonic + local-regression decomposition for irregularly sampled data.
+* **`decompose(x, t, ...)`** splits a series into trend, seasonal and remainder so they can be seen separately. It is an STL-type robust decomposition (Cleveland et al., 1990) adapted to irregularly sampled data, with Schmee–Hahn-type handling of non-detects. Methodology and references: [decomposition.md](decomposition.md).
   * The seasonal part uses annual harmonics. K is capped by phase coverage (a single isolated sample cannot lift the cap) and chosen by BIC.
   * The trend is a time-window local-linear smoother that is safe for irregular sampling.
   * The two are fitted by backfitting to convergence, with one shared set of bisquare robustness weights.
@@ -16,7 +16,7 @@ New, **opt-in** module. **No existing default or result changes**; the Seasonal 
   * It warns when the remainder's |lag-1 autocorrelation| exceeds 0.3, and recommends `autocorr_method="block_bootstrap"`.
   * The measured behaviour, including where it falls short, is in [decomposition.md](decomposition.md) §7.
 * **Robustness weights for non-detects** come from their detection limit, never from their imputed value. A non-detect gets weight 0 only when its limit alone places it beyond the outlier cut-off; it is reported in `diagnostics['n_censored_zero_weight']` and a warning.
-* **`plot_decomposition`** draws the five-panel diagnostic plot.
+* **`plot_decomposition`** draws the five-panel plot, with smooth curves that are not drawn across sampling gaps of more than a year.
 * **Packaging:** `ndimpute` is an optional extra (`pip install "mannks[censored]"`). Core dependency floors are unchanged. CI installs the extra on the SciPy 1.14 and latest jobs; in the minimum-versions job the censored tests skip.
 * **Validation:** the pre-registered plan, data snapshot, report and findings are in `validation/53_Decomposition/`. Round 1 failed three criteria (see `04_findings.md`). The limit rule and the guards above respond to those failures, and a round-2 validation on new records and designs is pending.
 

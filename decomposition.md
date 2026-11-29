@@ -1,105 +1,122 @@
 # Seasonal–Trend Decomposition (`decompose`)
 
-`MannKS.decompose` is a **robust, censoring-aware harmonic + local-regression decomposition for irregularly sampled data, integrated with MannKS trend tests**. It splits a series into **trend + seasonal + remainder**.
+`MannKS.decompose` splits a time series into three parts you can look at separately:
 
-It is **opt-in** and changes no existing MannKS default or result. The **Seasonal Kendall test (`seasonal_trend_test`) remains the recommended trend test for seasonal data.**
+- **trend**: the slow, possibly curved, change over the years;
+- **seasonal**: the pattern that repeats every year;
+- **remainder**: what is left over (noise and unusual samples).
 
-- Worked example on a real record: [Example 38](Examples/38_Seasonal_Trend_Decomposition/README.md).
-- Validation (pre-registered plan, data and report): [validation/53_Decomposition](validation/53_Decomposition/).
+It is built for environmental monitoring data: **irregular sampling**, **non-detects** (`<DL` values) and **outliers**.
+
+It is a tool for *seeing* the parts of a record. It complements MannKS's trend tests and does not replace them: the **Seasonal Kendall test (`seasonal_trend_test`) remains the recommended trend test for seasonal data.** The module is opt-in and changes no existing MannKS result.
+
+- Worked example: [Example 38](Examples/38_Seasonal_Trend_Decomposition/README.md).
+- Validation: [validation/53_Decomposition](validation/53_Decomposition/).
 
 ---
 
-## 1. When to use it
-
-Use `decompose` to:
-- **describe and visualise seasonality**: amplitude, timing of the peak and trough, and whether the pattern changes over the years;
-- **deseasonalise** a series for analyses that have no seasonal version: segmented trends, rolling trends, or a plain Mann-Kendall / Akritas-Theil-Sen trend;
-- **check robustness to outliers**: points with zero robustness weight are reported and plotted.
-
-Use **time-varying mode** only when the seasonal pattern is known to change, or when `seasonal="auto"` finds that it does.
-
-For a trend test on seasonal data, keep using the **Seasonal Kendall** test. The trend test on the deseasonalised series (`deseasonalized_trend_test`) is **experimental** until its second validation round passes. Section 7 gives its measured behaviour.
-
-## 2. Installation
-
-Uncensored data need only MannKS's usual dependencies. Censored data (non-detects) need the optional `ndimpute` package:
-
-```bash
-pip install "mannks[censored]"
-```
-
-## 3. Quick start
+## 1. Quick start
 
 ```python
 import MannKS
-x = MannKS.prepare_censored_data(values)       # e.g. [0.8, '<0.5', 1.2, ...]
-res = MannKS.decompose(x, t)                   # t: datetimes, or decimal years
-res.plot(save_path='decomposition.png')
-print(res.seasonal_amplitude_ratio, res.peak_day_of_year)
 
-# Experimental: trend test on the deseasonalised series (non-detects stay censored):
-r = MannKS.deseasonalized_trend_test(res, slope_scaling='year')
-# equivalent: x_d, t_d = res.deseasonalized_series(); MannKS.trend_test(x_d, t_d, slope_scaling='year')
+x = MannKS.prepare_censored_data(values)   # e.g. [0.8, '<0.5', 1.2, ...]; or plain numbers
+res = MannKS.decompose(x, dates)           # dates: datetimes, or decimal years
+res.plot(save_path='decomposition.png')    # data + fit, trend, seasonal, remainder, seasonal cycle
 
-# Segmented or rolling trends on the deseasonalised series:
-x_d, t_d = res.deseasonalized_series()
-MannKS.segmented_trend_test(x_d, t_d)
+res.trend, res.seasonal, res.remainder     # the three parts (log scale by default)
+res.peak_day_of_year, res.seasonal_amplitude_ratio
+res.to_dataframe()                         # everything as a table
+
+x_ds, t_ds = res.deseasonalized_series()   # seasonal removed; non-detects stay non-detects
+MannKS.segmented_trend_test(x_ds, t_ds)    # e.g. for analyses without a seasonal version
 ```
 
-## 4. Method
+Non-detects need the optional `ndimpute` package: `pip install "mannks[censored]"`.
 
-All fitting is on the **transformed scale**: `ln(value)` by default (`transform="log"`), or the values themselves (`transform="none"`).
+## 2. Is it any good?
 
-### 4.1 Time
-- Datetimes are converted to decimal years on a uniform axis of 365.2425-day years anchored at 2000-01-01. Calendar fractions, which compress leap years, are not used.
-- Numeric `t` is taken as decimal years.
+**It recovers nonlinear trends.** The trend is a local (LOWESS-type) smoother, not a straight line. It follows curves, rises and falls, and steps, on time scales of about 3 years or longer (set with `trend_span_years`).
 
-### 4.2 Seasonal component
-- The seasonal component is `Σ_k a_k cos(2πkt) + b_k sin(2πkt)` for `k = 1..K`, with no intercept, so it averages to zero over each year.
-- **Phase-coverage cap on K:**
-  - A phase (time of year) is *supported* when observations from at least `max(2, ceil(0.1·years))` different years fall within ±7.6 days of it.
-  - `K_max = clip(floor(1 / (2 · largest gap between supported phases)), 1, 4)`.
-  - A single isolated sample cannot lift the cap.
-- With `n_harmonics="auto"`, K is chosen by a weighted BIC that counts the trend smoother's degrees of freedom.
+The figure and table below use synthetic records with a *known* true trend: 25 years, about 12 samples a year, noise SD 0.3, 20 replicates each. They are reproduced by `validation/53_Decomposition/trend_recovery.py`.
 
-### 4.3 Trend component
-- The trend is a weighted local-linear regression with a tricube kernel on a **time** window. Its full width is `trend_span_years` (default 3 years).
-- Where a window has fewer than 10 points with non-zero weight, fewer than 3 distinct times, or a poorly conditioned design, it is widened in 10 % steps. If that fails at the record span, a local mean is used. Widenings are reported.
+![Recovering a nonlinear trend](validation/53_Decomposition/figures/nonlinear_trend.png)
 
-### 4.4 Backfitting and robustness
-- The trend and seasonal parts are fitted alternately until both stop changing (`backfit_tol`).
-- **One shared set of bisquare robustness weights** is computed from the residuals of detected values: `s = 6 · median|r|`, `w = (1 − (r/s)²)²` for `|r| < s`, else 0. They are re-estimated up to `n_outer` times.
-- **Censored values are weighted from their limit, never from their imputed value.**
-  - A `<DL` value gets weight 0 only when `limit − fit ≤ −s`: its true value is lower still, so it is certainly beyond the cut-off. A `>DL` value gets weight 0 when `limit − fit ≥ s`. Otherwise it keeps weight 1.
-  - This stops a non-detect far below the usual level (for example a "<0.05" in a river that normally runs near 1 mg/L, more likely a reporting or laboratory issue) from dragging the fit down.
-  - Such values are counted in `diagnostics['n_censored_zero_weight']` and reported in a warning.
+| True trend | How far the trend moves | Average trend error (RMSE) |
+|---|---|---|
+| Rise plus an 11-year cycle | 0.93 | 0.07 |
+| Same, plus a faster 4-year cycle | 1.47 | 0.10 |
+| A sudden step of +0.6 | 1.53 | 0.08 |
+| A 3-year gap in the data | 0.93 | 0.07 |
 
-### 4.5 Censored values (non-detects)
-- Non-detects are **never substituted** (no DL/2).
-- On each pass, the censored residuals around the current fit (`limit − (trend + seasonal)`) are imputed with `ndimpute`, using its parametric normal method by default (`censored_method="ros"` is the alternative). The imputations are then put back and the fit repeated, until they stop changing (`impute_tol`).
-- Because the imputation follows the fitted trend and seasonal cycle, non-detects concentrated in one season do not flatten the seasonal pattern. Imputing the concentrations directly would.
-- Values with zero robustness weight (detected outliers, and non-detects zero-weighted by the limit rule) are left out of the residual-distribution fit.
-- **The imputed values are used only to estimate the components.** In `deseasonalized_series()`, a non-detect stays censored, with limit `ln DL − seasonal` (on the original scale, `DL · exp(−seasonal)`). The censored Kendall test and the Akritas-Theil-Sen slope then handle the shifted limits.
+The trend error is about a quarter of the noise level. The trend rounds off sharp steps and flattens cycles shorter than about 3–4 years; those go partly into the remainder.
 
-### 4.6 Time-varying seasonal mode (`seasonal="time_varying"`)
-- The harmonic coefficients are fitted locally with a tricube window of full width `seasonal_window_years` (default 7 years, minimum 3), on a 0.1-year grid.
-- A window is widened until phase coverage supports K, the effective sample size is at least `5 · 2K`, and the design is well conditioned. A window widened to the record span is identical to global mode.
-- The window actually used is in `diagnostics['seasonal_window_used']`.
+**Compared with a simpler decomposition** (fixed four harmonics with LOWESS, and non-detects set to half the detection limit), on synthetic records with a known answer:
+- `decompose` was more accurate in 17 of 20 designs.
+- It was about twice as accurate when a quarter of the values were non-detects.
+- It was about equal on one (an abrupt change in the seasonal pattern), and 8–9 % less accurate on the two it is not built for: very sharply peaked seasonality, and noise that changes with the season.
 
-### 4.7 Automatic mode (`seasonal="auto"`)
-- The statistic is `F = (RSS_global − RSS_time-varying) / RSS_time-varying`.
-- It is compared with `n_boot_auto` (default 199) block-bootstrap series generated from the global fit. Time-varying mode is chosen if `p < 0.05`.
-- With fewer than 20 replicates, time-varying can never be chosen.
-- The cost is about `2 × (n_boot_auto + 1)` fits.
+On 46 real USGS records, held-out prediction error was within about ±4 % of that simpler method on 41 of them. Of the five exceptions:
+- two (22–23 % worse) were caused by non-detects far below the fitted level, which the limit rule below now handles;
+- the other three are described in section 5.
 
-### 4.8 Uncertainty
-- `n_boot > 0` gives block-bootstrap bands: pointwise 95 % bands for trend and seasonal, and a simultaneous 95 % band for the trend.
-  - Whole blocks of `block_years` (an integer number of years) are resampled and shifted in time, keeping their sampling pattern.
-  - Each replicate is refitted with the full pipeline.
-  - Non-detects keep their residual-scale limits, and each replicate re-imputes them once at random, so the bands include imputation uncertainty.
-- With censored data and `n_boot = 0`, `n_imputations > 0` reports the spread of trend and seasonal over random re-imputations (`*_imputation_sd`). This is a lower bound, because the imputation model's parameters are held fixed.
+## 3. How it works (and where it comes from)
 
-## 5. API reference
+`decompose` is **not a new method**. It is an STL-type robust decomposition (Cleveland et al., 1990) adapted to irregularly sampled data, with non-detects handled by Schmee–Hahn-type iterative imputation (Schmee & Hahn, 1979). Each part is standard:
+
+| Part | What it does | Reference |
+|---|---|---|
+| Overall design | Fit trend and seasonal alternately; one shared set of robustness weights, updated in an outer loop | STL: Cleveland et al. (1990) |
+| Trend | Local linear regression with a tricube kernel on a time window (`trend_span_years`, default 3) | LOWESS: Cleveland (1979); Fan & Gijbels (1996) |
+| Seasonal | Annual harmonics, `Σ aₖ cos(2πkt) + bₖ sin(2πkt)`, k ≤ 4. These replace STL's month-by-month smoothing, which needs regularly spaced data | Harmonic (Fourier) seasonal terms, as in WRTDS: Hirsch et al. (2010) |
+| Alternating fit | Backfitting until both parts stop changing | Hastie & Tibshirani (1990) |
+| Outliers | Bisquare weights `(1 − (r/s)²)²` with `s = 6 · median|r|` | Cleveland (1979); Cleveland et al. (1990) |
+| Non-detects | Impute each non-detect from the residual distribution around the current fit, refit, and repeat until stable. Imputation is done by `ndimpute` (parametric censored normal, or ROS) | Schmee & Hahn (1979); Helsel (2012) |
+| Uncertainty (optional) | Block bootstrap of whole years, refitting the full procedure | Künsch (1989) |
+
+**Practical details.**
+- The analysis is on the log scale by default (`transform="log"`), which suits concentrations.
+- Datetimes become decimal years on a uniform axis of 365.2425-day years.
+- The imputed values for non-detects are used **only** to estimate the trend and seasonal parts. In the deseasonalised series, a non-detect stays a non-detect, with its limit shifted by the seasonal value.
+
+**Two rules specific to this package.**
+
+1. **Number of harmonics limited by seasonal coverage.**
+   - Harmonics can only describe times of year that were actually sampled. Fitting four harmonics to data with no winter samples would invent a winter pattern.
+   - `decompose` finds the largest gap in the times of year that are sampled in several different years (a single isolated sample does not count). It then allows at most `floor(1 / (2 × gap))` harmonics, up to 4. This is the usual rule that resolving a cycle needs at least two samples per period.
+   - Within that limit, the number of harmonics is chosen by BIC.
+2. **Down-weighting non-detects from their detection limit only.**
+   - A non-detect's true value is unknown, so its imputed value must not decide whether it is an outlier.
+   - A non-detect therefore gets weight 0 only when its *limit* already places it beyond the outlier cut-off. For a `<DL` value whose limit is far below the fitted level, the true value is lower still. Otherwise it keeps full weight.
+   - This stops, for example, a "<0.05" reported in a river that normally runs near 1 mg/L (more likely a reporting or laboratory issue) from dragging the trend down. Such points are counted in `diagnostics['n_censored_zero_weight']` and reported in a warning.
+
+**Options.**
+- **Changing seasonal pattern** (`seasonal="time_varying"`): the harmonic coefficients are re-estimated in a moving window (`seasonal_window_years`, default 7). `seasonal="auto"` tests whether this is needed with a bootstrap test.
+- **Bands** (`n_boot`): bootstrap uncertainty bands for the trend and seasonal parts.
+- **`robust=False`** turns off outlier down-weighting. Use it when large deviations are real signal rather than errors.
+
+## 4. Trend test on the deseasonalised series (experimental)
+
+`MannKS.deseasonalized_trend_test(res)` runs the Mann-Kendall test with the Akritas-Theil-Sen slope on the deseasonalised series. It is **experimental**; Seasonal Kendall is the recommended trend test. Measured behaviour from the pre-registered validation (20-year monthly records, 500 runs per setting):
+
+| Situation | Behaviour |
+|---|---|
+| Independent noise, up to 25 % non-detects (irregular, sparse or storm sampling, outliers, heavy tails, a detection limit that changes) | Correct: false-trend rate 0.03–0.07, 95 % slope intervals cover 93–97 % |
+| 40–50 % non-detects | Too cautious: false-trend rate 0.002–0.03, and it misses some real trends (power 0.82–0.90 vs 0.96–0.97 for Seasonal Kendall). **The function warns and recommends Seasonal Kendall.** |
+| Autocorrelated noise (lag-1 correlation 0.45–0.6 at a monthly lag), with `autocorr_method="block_bootstrap"` | False-trend rate 0.08–0.09, interval coverage 0.92–0.93. Seasonal Kendall with block bootstrap: 0.12–0.15. **The function warns and recommends `block_bootstrap`** when the remainder is autocorrelated. |
+
+With non-detects, only `sens_slope_method="ats"` (the default) is allowed. The other options substitute multiples of the detection limit.
+
+## 5. Limitations
+
+- **Smooth seasonal shapes only.** Up to four harmonics cannot follow abrupt seasonal switches, such as freeze/thaw or a sharply peaked season.
+- **Very uneven sampling density.** The trend window has a fixed width in time. Where sampling density varies a lot (for example, 2 samples in one year and 40 in another), a nearest-neighbour smoother can follow fast changes better. Lees Ferry nitrate below Glen Canyon Dam was 13 % less accurate.
+- **Robustness is a trade-off.** Down-weighting outliers helps when they are errors, which was a large gain on synthetic records. It costs accuracy when large deviations are real and recurring: two real records were 7–9 % less accurate. Use `robust=False` there.
+- **Record ends and long gaps.** The trend is less certain at the ends of the record and across long gaps, and the bootstrap bands do not include this smoothing bias.
+- **Non-detect model.** The imputation assumes normal, constant-variance residuals on the log scale. A wrong detection limit that is close to the fitted level is not down-weighted.
+- **Speed.** Records with non-detects take seconds, not tenths of a second, because each imputation step refits the residual model.
+
+## 6. API reference
 
 ### `decompose(x, t, **options) -> DecompositionResult`
 
@@ -109,82 +126,65 @@ All fitting is on the **transformed scale**: `ln(value)` by default (`transform=
 | `t` | | Times: datetime-like, or numeric decimal years. |
 | `censored_method` | `"parametric"` | `ndimpute` method for residual imputation (`"parametric"` or `"ros"`). |
 | `transform` | `"log"` | `"log"` fits `ln(value)`; `"none"` fits values as given. |
-| `n_harmonics` | `"auto"` | 1–4, or `"auto"` (phase-coverage cap + BIC). |
-| `trend_span_years` | 3.0 | Full width of the trend window (minimum 2). |
+| `n_harmonics` | `"auto"` | 1–4, or `"auto"` (coverage limit + BIC). |
+| `trend_span_years` | 3.0 | Full width of the trend window (minimum 2). Larger means a smoother trend. |
 | `seasonal` | `"global"` | `"global"`, `"time_varying"` or `"auto"`. |
 | `seasonal_window_years` | 7.0 | Full width of the time-varying window (minimum 3). |
-| `robust` | `True` | Shared bisquare robustness weights. |
+| `robust` | `True` | Shared outlier-resistant weights. |
 | `n_outer` | 5 | Maximum robustness iterations. |
 | `backfit_tol`, `backfit_max_iter` | 1e-8, 50 | Backfitting convergence. |
 | `impute_tol`, `impute_max_iter` | 1e-4, 50 | Imputation-loop convergence. |
 | `n_boot`, `block_years` | 0, 1 | Bootstrap bands and block length (whole years). |
-| `n_boot_auto` | 199 | Bootstrap size for `seasonal="auto"`. |
-| `n_imputations` | 0 | Random re-imputations (censored data, `n_boot = 0`). |
+| `n_boot_auto` | 199 | Bootstrap size for `seasonal="auto"` (at least 20 is needed to ever choose time-varying). |
+| `n_imputations` | 0 | Random re-imputations of non-detects (when `n_boot = 0`); a lower bound on imputation uncertainty. |
 | `random_state` | `None` | Seed. `None` uses fresh entropy. The global NumPy random state is never used. |
 
 **Errors** are raised for:
-- fewer than 3 years of data, fewer than 24 detected values, or more than 80 % censored;
+- fewer than 3 years of data, fewer than 24 detected values, or more than 80 % non-detects;
 - values ≤ 0 with `transform="log"`;
 - raw `"<DL"` strings (use `prepare_censored_data`);
 - invalid options.
 
 ### `DecompositionResult`
 
-A namedtuple with methods. Per-observation arrays are in time order, on the transformed scale.
+A namedtuple with methods. Per-observation arrays are in time order, on the transformed (log) scale.
 
 | Field | Meaning |
 |---|---|
 | `times`, `t_years`, `order` | Original times (sorted), decimal years, and the input positions they came from. |
-| `values`, `censored`, `cen_type` | Transformed value or limit, and censoring flags. |
-| `trend`, `seasonal`, `remainder`, `weights` | The components and the final robustness weights. |
-| `fitted_values` | Converged imputations on censored rows (diagnostic only). |
+| `values`, `censored`, `cen_type` | Transformed value or limit, and non-detect flags. |
+| `trend`, `seasonal`, `remainder`, `weights` | The three parts and the final robustness weights (0 = set aside as an outlier). |
+| `fitted_values` | Imputed values on non-detect rows (diagnostic only). |
 | `n_harmonics_used`, `K_max`, `seasonal_mode_used`, `seasonal_constancy_pvalue` | Model choices. |
-| `seasonal_amplitude`, `seasonal_amplitude_ratio`, `peak_day_of_year`, `trough_day_of_year` | Global-mode descriptors. The ratio is `exp(amplitude)`, i.e. peak ÷ trough on the original scale. |
-| `seasonal_by_year` | Time-varying mode: the descriptors per calendar year. |
+| `seasonal_amplitude`, `seasonal_amplitude_ratio`, `peak_day_of_year`, `trough_day_of_year` | Seasonal summary (global mode). The ratio is peak ÷ low on the original scale. |
+| `seasonal_by_year` | Time-varying mode: the seasonal summary per calendar year. |
 | `trend_low/high`, `trend_simul_low/high`, `seasonal_low/high` | Bootstrap bands (`n_boot > 0`). |
-| `trend_imputation_sd`, `seasonal_imputation_sd` | Re-imputation spread (`n_imputations > 0`). |
-| `diagnostics` | Phase coverage, BIC, share of zero weights, lag-1 autocorrelation of the remainder, window widenings, convergence, `ndimpute` details, auto and bootstrap summaries. |
+| `trend_imputation_sd`, `seasonal_imputation_sd` | Spread over re-imputations (`n_imputations > 0`). |
+| `diagnostics` | Seasonal coverage, BIC, outlier counts, remainder autocorrelation, window widenings, convergence, `ndimpute` details, bootstrap summaries. |
 | `warnings`, `analysis_notes` | As elsewhere in MannKS. |
 
 | Method | Meaning |
 |---|---|
-| `predict(t_new)` | Trend + seasonal on the transformed scale. The trend is interpolated linearly. Outside the data span it returns NaN. |
+| `predict(t_new)` | Trend + seasonal on the transformed scale. Outside the data span it returns NaN. |
 | `to_dataframe()` | One row per observation. |
-| `plot(save_path=None, axes=None)` | Five-panel diagnostic plot. |
+| `plot(save_path=None, axes=None)` | Five-panel plot. Also available as `MannKS.plot_decomposition`. |
 | `deseasonalized_series(scale="transformed")` | Returns `(x, t)` in exactly the form MannKS trend functions accept. `scale="original"` back-transforms (log mode only). |
 
 ### `deseasonalized_trend_test(res, scale="transformed", **trend_test_kwargs)` (experimental)
 
-Runs `trend_test` on the deseasonalised series.
-- **Guards.** It warns, and adds the message to the result's `warnings`, when:
-  - more than 30 % of values are censored, or more than 40 % of pairs cannot be ordered after deseasonalising. Use `seasonal_trend_test` instead.
-  - |lag-1 autocorrelation of the remainder| exceeds 0.3. Use `autocorr_method="block_bootstrap"`, and note that even corrected tests over-reject under strong autocorrelation.
-- `MannKS.decomposition.unorderable_pair_share(x)` reports the share of pairs that cannot be ordered for any censored series.
-- With censored data only `sens_slope_method="ats"` (the default) is allowed. The other methods multiply limits by `lt_mult`/`gt_mult`, which is a substitution.
-- The Mann-Kendall statistic and p-value are identical on both scales; the slopes are not.
-- On the transformed scale with `transform="log"`, the slope is in ln units per time unit. With `slope_scaling="year"` and small slopes, `100 × slope` ≈ % change per year.
+Runs `trend_test` on `res.deseasonalized_series(scale)`.
+- It warns, and adds the message to the result's `warnings`, as described in section 4.
+- `MannKS.decomposition.unorderable_pair_share(x)` reports the share of pairs that non-detects make impossible to order.
+- The Mann-Kendall p-value is the same on both scales; the slope is not.
+- On the log scale with `slope_scaling="year"`, `100 × slope` ≈ % change per year.
 
-## 6. Limitations
+## References
 
-- **Smooth seasonal shapes only.** Sinusoidal harmonics (K ≤ 4) cannot follow abrupt seasonal switches such as freeze/thaw or a sudden irrigation season.
-- **Bands are incomplete.** Bootstrap bands do not include smoothing bias at the record ends or inside long gaps, and they condition on the chosen K.
-- **Simple residual model for non-detects.** The imputation assumes normal, homoscedastic residuals on the transformed scale. A non-detect is down-weighted only when its limit alone places it beyond the outlier cut-off, so a wrong limit closer to the fit is not discounted. `*_imputation_sd` is a lower bound.
-- **Effective window can be wider than requested.** The time-varying window can be wider than `seasonal_window_years` where sampling is sparse (see `diagnostics['seasonal_window_used']`), and it is biased toward the interior near the record ends.
-- **Cost of censoring.** Censored fits are slower (seconds, not tenths of a second) because each imputation step refits the residual distribution.
-- **Deseasonalised trend test is experimental** (section 7). It is conservative and loses power under heavy censoring, and its slope interval under-covers under strong autocorrelation with `yue_wang`.
-
-## 7. Measured behaviour (validation round 1)
-
-From the pre-registered validation in [validation/53_Decomposition](validation/53_Decomposition/) (`03_validation_report.md`, `04_findings.md`). These figures are for the designs tested and are **not** a general validation claim. Round 1 used the decomposition *before* the censored-value limit rule (section 4.4) was added, and round 2 is pending.
-
-**Decomposition accuracy.**
-- On 20 synthetic designs with known truth, the error of trend + seasonal was lower than the previous reference method's in 17 of 20. On the censored design it was 47 % lower.
-- On 17 real USGS records, held-out prediction error was within 4 % of the reference on 15 records (combined ratio 1.019). Two nitrate records were 22–23 % worse: non-detects far below the fitted level dragged the robust fit. The limit rule above was added for that case and will be checked on new records in round 2.
-
-**Deseasonalised trend test (monthly sampling, 20 years, 500 runs per setting).**
-
-| Setting | Result |
-|---|---|
-| Independent noise, up to 25 % censored (sparse, storm-burst and winter-sparse sampling, evolving seasonality, t₃ noise, outliers, a detection limit halving mid-record) | False-trend rate 0.03–0.07; 95 % slope-interval coverage 0.93–0.97 |
-| 50 % censored | Very conservative (false-trend rate 0.008) with lower power than Seasonal Kendall (0.78 vs 0.95). Use Seasonal Kendall. |
-| AR(1) noise, correlation 0.6 at a monthly lag | False-trend rate 0.31 uncorrected and 0.15 with `yue_wang` (coverage 0.85). Seasonal Kendall with `block_bootstrap`: 0.16 (coverage 0.95). |
+- Cleveland, R. B., Cleveland, W. S., McRae, J. E. & Terpenning, I. (1990). STL: A seasonal-trend decomposition procedure based on loess. *Journal of Official Statistics*, 6(1), 3–73.
+- Cleveland, W. S. (1979). Robust locally weighted regression and smoothing scatterplots. *Journal of the American Statistical Association*, 74(368), 829–836.
+- Fan, J. & Gijbels, I. (1996). *Local Polynomial Modelling and Its Applications*. Chapman & Hall.
+- Hastie, T. & Tibshirani, R. (1990). *Generalized Additive Models*. Chapman & Hall.
+- Helsel, D. R. (2012). *Statistics for Censored Environmental Data Using Minitab and R* (2nd ed.). Wiley.
+- Hirsch, R. M., Moyer, D. L. & Archfield, S. A. (2010). Weighted Regressions on Time, Discharge, and Season (WRTDS), with an application to Chesapeake Bay river inputs. *Journal of the American Water Resources Association*, 46(5), 857–880.
+- Künsch, H. R. (1989). The jackknife and the bootstrap for general stationary observations. *The Annals of Statistics*, 17(3), 1217–1241.
+- Schmee, J. & Hahn, G. J. (1979). A simple method for regression analysis with censored data. *Technometrics*, 21(4), 417–432.

@@ -208,3 +208,16 @@ def test_performance_global_n600():
     elapsed = time.perf_counter() - t0
     print(f"decompose global n=600: {elapsed:.3f} s (target 0.3 s)")
     assert elapsed < 1.0
+
+
+def test_plot_with_bands_time_varying_and_gap(tmp_path):
+    rng = np.random.default_rng(13)
+    t = np.sort(np.concatenate([2000 + rng.uniform(0, 5, 70), 2007 + rng.uniform(0, 5, 70)]))  # 2-yr gap
+    y = np.exp(0.02 * (t - 2000) + _seasonal2(t) + rng.normal(0, 0.2, t.size))
+    res = _quiet(MannKS.decompose, y, t, seasonal='time_varying', n_boot=3, random_state=1)
+    fig, axes = res.plot()
+    line = axes[1].get_lines()[-1].get_ydata()
+    assert np.isnan(line).any()           # trend line is broken across the gap
+    import matplotlib.pyplot as plt
+    plt.close(fig)
+    assert res.plot(save_path=tmp_path / 'p.png') is None

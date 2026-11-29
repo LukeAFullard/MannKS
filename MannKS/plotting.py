@@ -1254,6 +1254,29 @@ def plot_decomposition(result, save_path=None, axes=None):
         created = False
 
     t = result.t_years
+    s_ = result.settings
+    # Smooth curves on a dense grid; lines are broken across sampling gaps > 1 year.
+    grid = _np.linspace(t[0], t[-1], max(500, int((t[-1] - t[0]) * 52)))
+    tu = _np.unique(t)
+    pos = _np.clip(_np.searchsorted(tu, grid), 1, tu.size - 1)
+    left, right = tu[pos - 1], tu[pos]
+    in_gap = (right - left > 1.0) & (grid > left) & (grid < right)
+    g_trend = _np.interp(grid, tu, _np.asarray(result.trend)[_np.unique(t, return_index=True)[1]])
+    g_seas = s_['seasonal_model'].evaluate(s_['coef'], grid)
+    g_trend[in_gap] = _np.nan
+    g_seas[in_gap] = _np.nan
+
+    def _gapped(y):
+        y = _np.asarray(y, dtype=float)
+        out_t, out_y = [t[0]], [y[0]]
+        for i in range(1, t.size):
+            if t[i] - t[i - 1] > 1.0:
+                out_t.append(_np.nan)
+                out_y.append(_np.nan)
+            out_t.append(t[i])
+            out_y.append(y[i])
+        return _np.asarray(out_t), _np.asarray(out_y)
+
     cens = _np.asarray(result.censored, dtype=bool)
     lt = cens & (_np.asarray(result.cen_type) == 'lt')
     gt = cens & (_np.asarray(result.cen_type) == 'gt')
@@ -1268,28 +1291,28 @@ def plot_decomposition(result, save_path=None, axes=None):
     if gt.any():
         ax.plot(t[gt], result.values[gt], '^', mfc='none', color='tab:purple', ms=5,
                 label='right-censored (limit)')
-    ax.plot(t, result.trend + result.seasonal, '-', color='tab:orange', lw=1, label='trend + seasonal')
+    ax.plot(grid, g_trend + g_seas, '-', color='tab:orange', lw=1, label='trend + seasonal')
     ax.set_ylabel(ylab)
     ax.set_title('Data and fit')
     ax.legend(loc='best', fontsize=8)
 
     ax = axes[1]
     if result.trend_low is not None:
-        ax.fill_between(t, result.trend_low, result.trend_high, color='tab:orange', alpha=0.25,
+        ax.fill_between(*_gapped(result.trend_low), _gapped(result.trend_high)[1], color='tab:orange', alpha=0.25,
                         lw=0, label='95% pointwise band')
     if result.trend_simul_low is not None:
-        ax.plot(t, result.trend_simul_low, ':', color='tab:orange', lw=1, label='95% simultaneous band')
-        ax.plot(t, result.trend_simul_high, ':', color='tab:orange', lw=1)
-    ax.plot(t, result.trend, '-', color='tab:orange', lw=1.5, label='trend')
+        ax.plot(*_gapped(result.trend_simul_low), ':', color='tab:orange', lw=1, label='95% simultaneous band')
+        ax.plot(*_gapped(result.trend_simul_high), ':', color='tab:orange', lw=1)
+    ax.plot(grid, g_trend, '-', color='tab:orange', lw=1.5, label='trend')
     ax.set_ylabel(ylab)
     ax.set_title('Trend')
     ax.legend(loc='best', fontsize=8)
 
     ax = axes[2]
     if result.seasonal_low is not None:
-        ax.fill_between(t, result.seasonal_low, result.seasonal_high, color='tab:green',
-                        alpha=0.25, lw=0)
-    ax.plot(t, result.seasonal, '-', color='tab:green', lw=1)
+        ax.vlines(t, result.seasonal_low, result.seasonal_high, color='tab:green', alpha=0.3,
+                  lw=1, label='95% pointwise band (at sample dates)')
+    ax.plot(grid, g_seas, '-', color='tab:green', lw=1, label='seasonal')
     ax.axhline(0, color='0.6', lw=0.8)
     ax.set_ylabel(ylab)
     ax.set_title(f"Seasonal ({result.seasonal_mode_used}, K={result.n_harmonics_used})")

@@ -98,7 +98,7 @@ To run the examples yourself, install the package and `tabulate` (used to print 
 *   [**Example 37: Monthly Sampled Data with Missing Values & Censoring**](./37_Monthly_Censored_Quantile_Kendall/README.md)
     *   **Goal:** Apply Quantile-Kendall to real-world monthly monitoring datasets (10–25 years), handling missing sampling visits, incomplete block dropping, changing detection limits, and divergent risk regimes.
 *   [**Example 38: Seasonal-Trend Decomposition of a Real Record**](./38_Seasonal_Trend_Decomposition/README.md)
-    *   **Goal:** Use the opt-in `decompose` function to describe seasonality (amplitude, peak day), plot trend + seasonal + remainder, and run a trend test on the deseasonalised series side by side with Seasonal Kendall, on 50 years of USGS nitrate data with a non-detect kept censored.
+    *   **Goal:** Split 45 years of USGS river nitrate data (irregular sampling, one non-detect) into trend, seasonal cycle and remainder with `decompose`, plot them, and read off how the typical level changed, when the seasonal peak and low occur, and which samples were set aside as outliers.
 
 ## Detailed Guides
 
