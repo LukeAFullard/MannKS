@@ -10,7 +10,7 @@ It is built for environmental monitoring data: **irregular sampling**, **non-det
 
 It is a tool for *seeing* the parts of a record. It complements MannKS's trend tests and does not replace them: the **Seasonal Kendall test (`seasonal_trend_test`) remains the recommended trend test for seasonal data.** The module is opt-in and changes no existing MannKS result.
 
-- Worked example: [Example 38](Examples/38_Seasonal_Trend_Decomposition/README.md).
+- Worked examples: [Example 38](Examples/38_Seasonal_Trend_Decomposition/README.md) (irregular river phosphorus record, comparison with STL) and [Example 39](Examples/39_Seasonal_Decomposition_Airline_Passengers/README.md) (monthly airline passengers, missing months).
 - Validation: [validation/53_Decomposition](validation/53_Decomposition/).
 
 ---

@@ -99,6 +99,8 @@ To run the examples yourself, install the package and `tabulate` (used to print 
     *   **Goal:** Apply Quantile-Kendall to real-world monthly monitoring datasets (10–25 years), handling missing sampling visits, incomplete block dropping, changing detection limits, and divergent risk regimes.
 *   [**Example 38: Trend, Seasonal Cycle and Remainder of an Irregular Record**](./38_Seasonal_Trend_Decomposition/README.md)
     *   **Goal:** Use `decompose` on 45 years of unevenly sampled Patuxent River phosphorus to see *when* the level changed (a 75% fall in 1985–1990), compared with the single slope of Seasonal Kendall, and why statsmodels' STL struggles with uneven sampling.
+*   [**Example 39: Seasonal Decomposition Beyond Water Quality (Airline Passengers)**](./39_Seasonal_Decomposition_Airline_Passengers/README.md)
+    *   **Goal:** Decompose the classic monthly airline-passenger series (1949–1960): growth and the summer peak on the log scale, the same answer as statsmodels' STL on complete data, and a much smaller change than STL when months are missing.
 
 ## Detailed Guides
 

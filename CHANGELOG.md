@@ -2,7 +2,7 @@
 
 ## Unreleased — Opt-in seasonal-trend decomposition (`decompose`)
 
-New, **opt-in** module. **No existing default or result changes**; the Seasonal Kendall test remains the recommended trend test for seasonal data. See [decomposition.md](decomposition.md) and [Example 38](Examples/38_Seasonal_Trend_Decomposition/README.md).
+New, **opt-in** module. **No existing default or result changes**; the Seasonal Kendall test remains the recommended trend test for seasonal data. See [decomposition.md](decomposition.md), [Example 38](Examples/38_Seasonal_Trend_Decomposition/README.md) (irregular river phosphorus record, comparison with statsmodels' STL) and [Example 39](Examples/39_Seasonal_Decomposition_Airline_Passengers/README.md) (monthly airline passengers, missing months).
 
 * **`decompose(x, t, ...)`** splits a series into trend, seasonal and remainder so they can be seen separately. It is an STL-type robust decomposition (Cleveland et al., 1990) adapted to irregularly sampled data, with Schmee–Hahn-type handling of non-detects. Methodology and references: [decomposition.md](decomposition.md).
   * The seasonal part uses annual harmonics. K is capped by phase coverage (a single isolated sample cannot lift the cap) and chosen by BIC.
