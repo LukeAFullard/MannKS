@@ -144,7 +144,7 @@ def phase_coverage(t_years, tol=PHASE_TOL, max_K=MAX_HARMONICS):
 # ---------------------------------------------------------------------------
 # Trend smoother
 # ---------------------------------------------------------------------------
-def local_linear(t, z, w, h, min_pts=10, cond_max=1e8):
+def local_linear(t, z, w, h, min_pts=10, cond_max=1e8, h_used=None):
     """
     Weighted local-linear regression evaluated at every observation time.
 
@@ -155,7 +155,8 @@ def local_linear(t, z, w, h, min_pts=10, cond_max=1e8):
     (weighted mean) estimate is used.
 
     Returns ``(fit, hat_diag, widened_mask, fallback_mask)``.  ``t`` must be
-    sorted.
+    sorted.  If an array ``h_used`` is given, it is filled with the half-width
+    used at each target.
     """
     t = np.asarray(t, dtype=float)
     z = np.asarray(z, dtype=float)
@@ -226,6 +227,8 @@ def local_linear(t, z, w, h, min_pts=10, cond_max=1e8):
             hat[rows] = res_hat[done]
             widened[rows] = hh[done] > h * (1 + 1e-12)
             fallback[rows] = const[done]
+            if h_used is not None:
+                h_used[rows] = hh[done]
 
             remaining = todo[~done]
             hrow[remaining] = np.minimum(hrow[remaining] * 1.1, h_cap)
@@ -256,6 +259,11 @@ class GlobalSeasonal:
         sw = np.sqrt(w)
         coef = np.linalg.lstsq(self.B * sw[:, None], r * sw, rcond=None)[0]
         return self.B @ coef, coef
+
+    def adjoint(self, V, w):
+        """``H.T @ V`` for the linear map ``H: r -> seasonal`` of :meth:`fit`."""
+        Bw = self.B * w[:, None]
+        return Bw @ np.linalg.lstsq(self.B.T @ Bw, self.B.T @ V, rcond=None)[0]
 
     def evaluate(self, coef, t_new):
         return harmonics(t_new, self.K) @ coef
@@ -348,6 +356,23 @@ class TimeVaryingSeasonal:
             coef_grid[self.capped] = np.linalg.lstsq(self.B * sw[:, None], r * sw, rcond=None)[0]
         seas = np.sum(self.B * self.coef_at(coef_grid, self.t), axis=1)
         return seas, coef_grid
+
+    def adjoint(self, V, w):
+        """``H.T @ V`` for the linear map ``H: r -> seasonal`` of :meth:`fit`."""
+        G, n = self.grid.size, self.t.size
+        g0 = np.clip(np.searchsorted(self.grid, self.t, side='right') - 1, 0, G - 2)
+        f = (self.t - self.grid[g0]) / (self.grid[g0 + 1] - self.grid[g0])
+        out = np.zeros((n, V.shape[1]))
+        for g in range(G):
+            phi = np.where(g0 == g, 1.0 - f, 0.0) + np.where(g0 + 1 == g, f, 0.0)
+            on = phi != 0
+            if not np.any(on):
+                continue
+            rhs = self.B[on].T @ (phi[on, None] * V[on])
+            sol = np.linalg.lstsq(self.A[g], rhs, rcond=None)[0]
+            nz = self.kernel[g] > 0
+            out[nz] += self.kernel[g][nz, None] * (self.B[nz] @ sol)
+        return out
 
     def coef_at(self, coef_grid, t_new):
         t_new = np.asarray(t_new, dtype=float)
@@ -511,22 +536,146 @@ def bic_for_K(t, fit, cens, K, cfg):
 
 
 # ---------------------------------------------------------------------------
+# Residual correction for the block bootstrap
+# ---------------------------------------------------------------------------
+_CACHE_NNZ = 20_000_000   # smoother entries kept in memory; above this, recomputed per pass
+_MIN_RETAINED = 0.05      # floor on the retained variance share (caps the inflation at ~4.5x)
+
+
+def _smoother_adjoint(t, w, h_used, fallback):
+    """Return a function computing ``S.T @ V`` for the trend smoother ``S``."""
+    n = t.size
+    lo = np.searchsorted(t, t - h_used, side='left')
+    hi = np.searchsorted(t, t + h_used, side='right')
+    chunk = max(1, min(256, 4_000_000 // max(1, int((hi - lo).max()))))
+
+    def rows():
+        for a in range(0, n, chunk):
+            b = min(n, a + chunk)
+            c0, c1 = int(lo[a:b].min()), int(hi[a:b].max())
+            d = t[None, c0:c1] - t[a:b, None]
+            k = tricube(d / h_used[a:b, None]) * w[None, c0:c1]
+            S0 = k.sum(axis=1)[:, None]
+            with np.errstate(invalid='ignore', divide='ignore'):
+                dbar = (k * d).sum(axis=1)[:, None] / S0
+                dc = d - dbar
+                S2c = (k * dc ** 2).sum(axis=1)[:, None]
+                L = k / S0
+                L = np.where(fallback[a:b, None], L, L - k * dc * dbar / S2c)
+            yield a, b, c0, c1, np.where(np.isfinite(L), L, 0.0)
+
+    cached = list(rows()) if float(np.sum(hi - lo)) <= _CACHE_NNZ else None
+
+    def apply(V):
+        out = np.zeros_like(V)
+        for a, b, c0, c1, L in (rows() if cached is None else cached):
+            out[c0:c1] += L.T @ V[a:b]
+        return out
+    return apply
+
+
+def _residual_adjoint(t, w, seasonal, h, V, tol=1e-6, max_iter=100):
+    """
+    ``Q.T @ V`` where ``Q`` maps data to residuals of the converged backfit
+    (fixed weights ``w``).  Solves the transpose of the backfitting equations
+    by the same alternating iteration.
+    """
+    h_used = np.full(t.size, float(h))
+    fallback = local_linear(t, np.zeros(t.size), w, h, h_used=h_used)[3]
+    St = _smoother_adjoint(t, w, h_used, fallback)
+    Hv = np.zeros_like(V)
+    scale = float(np.max(np.abs(V)))
+    for _ in range(max_iter):
+        Su = St(V - Hv)
+        new = seasonal.adjoint(V - Su, w)
+        delta = float(np.max(np.abs(new - Hv)))
+        Hv = new
+        if delta <= tol * scale:
+            break
+    return V - St(V - Hv) - Hv
+
+
+def _sym_power(M, power, floor=0.0, cap=np.inf):
+    lam, E = np.linalg.eigh(0.5 * (M + M.T))
+    return (E * np.clip(lam, floor, cap) ** power) @ E.T
+
+
+def residual_correction(t, r, w, seasonal, h, L):
+    """
+    Amount to add to the residuals ``r`` before resampling them in blocks.
+
+    A trend smoother a few years wide removes most of the year-to-year
+    variation from its own residuals, so blocks of raw residuals understate
+    the uncertainty of the trend (by roughly 40 % with the default settings).
+    Within each block the slow and seasonal components of the residuals
+    (polynomial of degree ``L`` in time and the fitted harmonics) are rescaled so that,
+    under uncorrelated errors, their covariance equals that of the errors.
+    This is the bias-reduced linearisation of Bell & McCaffrey (2002),
+    restricted to those components.  The share removed at these low
+    frequencies hardly depends on short-range autocorrelation, which the
+    blocks themselves carry.
+    """
+    n = t.size
+    blk = _block_index(t, L)
+    B = harmonics(t, seasonal.K)
+    parts, cols = [], []
+    for b in range(int(blk.max()) + 1):
+        idx = np.nonzero((blk == b) & (w > 0))[0]
+        if idx.size == 0:
+            continue
+        x = 2.0 * (t[idx] - t[0] - b * L) / L - 1.0
+        X = np.column_stack([np.vander(x, int(L) + 1, increasing=True), B[idx]])
+        sw = np.sqrt(w[idx])
+        U, sv, Vt = np.linalg.svd(X * sw[:, None], full_matrices=False)
+        keep = sv > 1e-6 * sv[0]
+        coef_map = Vt[keep].T / sv[keep]            # basis = X @ coef_map, w-orthonormal
+        V = np.zeros((n, int(keep.sum())))
+        V[idx] = U[:, keep] * sw[:, None]
+        parts.append((b, coef_map, V.shape[1]))
+        cols.append(V)
+    V = np.hstack(cols)
+    QtV = _residual_adjoint(t, w, seasonal, h, V)
+    add = np.zeros(n)
+    j = 0
+    for b, coef_map, m in parts:
+        v, q = V[:, j:j + m], QtV[:, j:j + m]
+        j += m
+        T = v.T @ v                                 # covariance of the components, unit errors
+        Th, Tih = _sym_power(T, 0.5), _sym_power(T, -0.5, floor=1e-12)
+        share = Tih @ (q.T @ q) @ Tih               # variance share kept in the residuals
+        A = Th @ _sym_power(share, -0.5, floor=_MIN_RETAINED, cap=1.0) @ Tih
+        c = v.T @ r
+        sel = blk == b
+        x = 2.0 * (t[sel] - t[0] - b * L) / L - 1.0
+        X = np.column_stack([np.vander(x, int(L) + 1, increasing=True), B[sel]])
+        add[sel] = X @ (coef_map @ (A @ c - c))
+    return add
+
+
+# ---------------------------------------------------------------------------
 # Block bootstrap series
 # ---------------------------------------------------------------------------
-def block_bootstrap_series(t, x_lim, x_work, cens, cen_type, mu_obs, mu_fn, L, rng):
+def _block_index(t, L):
+    n_blocks = max(1, int(np.ceil((t[-1] - t[0]) / L - 1e-9)))
+    return np.minimum(np.floor((t - t[0]) / L).astype(int), n_blocks - 1)
+
+
+def block_bootstrap_series(t, x_lim, x_work, cens, cen_type, mu_obs, mu_fn, L, rng, add=None):
     """
     Non-overlapping block bootstrap with time-shifted whole blocks.
 
     Returns ``(t_star, x_lim_star, cens_star, cen_type_star)`` sorted by time.
-    Censored copies keep their residual-scale limit.
+    Censored copies keep their residual-scale limit.  ``add`` (see
+    :func:`residual_correction`) is added to the residuals and limits.
     """
     t0, t1 = float(t[0]), float(t[-1])
     span = t1 - t0
     n_full = int(np.floor(span / L + 1e-9))
     n_blocks = max(1, int(np.ceil(span / L - 1e-9)))
-    blk = np.minimum(np.floor((t - t0) / L).astype(int), n_blocks - 1)
-    r = x_work - mu_obs
-    lim_r = x_lim - mu_obs
+    blk = _block_index(t, L)
+    shift = 0.0 if add is None else add
+    r = x_work - mu_obs + shift
+    lim_r = x_lim - mu_obs + shift
     sel_parts, t_parts = [], []
     src = rng.integers(0, n_full, size=n_blocks)
     for b in range(n_blocks):
