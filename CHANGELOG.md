@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.8.1 — Corrected `decompose` uncertainty bands
+
+**If you used `decompose(..., n_boot=...)` in 0.8.0, re-run it:** the bands it returned were too narrow. Nothing else changes.
 
 * **Fix: `decompose(..., n_boot=...)` uncertainty bands were much too narrow.** Nominal 95 % trend bands covered the true trend only about 50–85 % of the time in the middle of simulated records.
   * Cause: the trend smoother removes most of the year-to-year variation from its own residuals, and the bootstrap resampled those residuals unchanged. They are now corrected first (Bell & McCaffrey, 2002), and a t-multiplier allows for the small number of yearly blocks.
