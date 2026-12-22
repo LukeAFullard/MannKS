@@ -84,7 +84,7 @@ On 46 real USGS records, held-out prediction error was within about ±4 % of tha
 | Alternating fit | Backfitting until both parts stop changing | Hastie & Tibshirani (1990) |
 | Outliers | Bisquare weights `(1 − (r/s)²)²` with `s = 6 · median|r|` | Cleveland (1979); Cleveland et al. (1990) |
 | Non-detects | Impute each non-detect from the residual distribution around the current fit, refit, and repeat until stable. Imputation is done by `ndimpute` (parametric censored normal, or ROS) | Schmee & Hahn (1979); Helsel (2012) |
-| Uncertainty (optional) | Block bootstrap of whole years, refitting the full procedure | Künsch (1989) |
+| Uncertainty (optional) | Block bootstrap of whole years, refitting the full procedure; residuals corrected for what the smoother removes, with a t-multiplier for the number of blocks | Künsch (1989); Bell & McCaffrey (2002) |
 
 **Practical details.**
 - The analysis is on the log scale by default (`transform="log"`), which suits concentrations.
@@ -104,7 +104,10 @@ On 46 real USGS records, held-out prediction error was within about ±4 % of tha
 
 **Options.**
 - **Changing seasonal pattern** (`seasonal="time_varying"`): the harmonic coefficients are re-estimated in a moving window (`seasonal_window_years`, default 7). `seasonal="auto"` tests whether this is needed with a bootstrap test.
-- **Bands** (`n_boot`): bootstrap uncertainty bands for the trend and seasonal parts.
+- **Bands** (`n_boot`): bootstrap 95 % bands for the trend and seasonal parts. Use 200 or more replicates for reporting.
+  - The trend smoother removes most of the year-to-year variation from its own residuals, so resampling them unchanged gives bands that are much too narrow. The residuals are therefore corrected first.
+  - In simulations (10- and 20-year records), the nominal 95 % trend band covered the true trend 90–95 % of the time in the middle of the record and 93–98 % at the last sample, and the seasonal band 95–98 %. The simultaneous trend band contained the whole curve in 88–97 % of records. See [the validation](validation/53_Decomposition/README.md#4-bootstrap-bands).
+  - The bands do not include smoothing bias, so they can miss sharp turns in the trend.
 - **`robust=False`** turns off outlier down-weighting. Use it when large deviations are real signal rather than errors.
 
 ## 4. Trend test on the deseasonalised series (experimental)
@@ -171,7 +174,7 @@ A namedtuple with methods. Per-observation arrays are in time order, on the tran
 | `coefficients` | Fitted harmonic coefficients (1-D array in global mode; `{'grid', 'coef'}` dict in time-varying mode). |
 | `seasonal_amplitude`, `seasonal_amplitude_ratio`, `peak_day_of_year`, `trough_day_of_year` | Seasonal summary (global mode). The ratio is peak ÷ low on the original scale. |
 | `seasonal_by_year` | Time-varying mode: the seasonal summary per calendar year. |
-| `trend_low/high`, `trend_simul_low/high`, `seasonal_low/high` | Bootstrap bands (`n_boot >= 2`). |
+| `trend_low/high`, `trend_simul_low/high`, `seasonal_low/high` | Bootstrap 95 % bands (`n_boot >= 2`), centred on the estimate. |
 | `trend_imputation_sd`, `seasonal_imputation_sd` | Spread over re-imputations (`n_imputations >= 2`). |
 | `diagnostics` | Seasonal coverage, BIC, outlier counts, remainder autocorrelation, window widenings, convergence, `ndimpute` details, bootstrap summaries. |
 | `warnings`, `analysis_notes`, `settings` | Warnings, analysis notes, and resolved fitting settings. |
@@ -193,6 +196,7 @@ Runs `trend_test` on `res.deseasonalized_series(scale)`.
 
 ## References
 
+- Bell, R. M. & McCaffrey, D. F. (2002). Bias reduction in standard errors for linear regression with multi-stage samples. *Survey Methodology*, 28(2), 169–181.
 - Cleveland, R. B., Cleveland, W. S., McRae, J. E. & Terpenning, I. (1990). STL: A seasonal-trend decomposition procedure based on loess. *Journal of Official Statistics*, 6(1), 3–73.
 - Cleveland, W. S. (1979). Robust locally weighted regression and smoothing scatterplots. *Journal of the American Statistical Association*, 74(368), 829–836.
 - Fan, J. & Gijbels, I. (1996). *Local Polynomial Modelling and Its Applications*. Chapman & Hall.

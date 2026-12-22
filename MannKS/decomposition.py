@@ -20,6 +20,7 @@ from typing import Optional, Union
 
 import numpy as np
 import pandas as pd
+from scipy.stats import norm as _norm, t as _student_t
 
 from ._helpers import _prepare_data
 from ._datetime import _to_numeric_time, _is_datetime_like
@@ -280,6 +281,9 @@ def _collect_warnings(diag, settings, notes):
     if bs and bs['n_failed'] > 0:
         msgs.append(f"{bs['n_failed']} of {bs['n_requested']} bootstrap replicates failed "
                     "and were skipped.")
+    if bs and bs.get('n_source_blocks', 99) < 5:
+        msgs.append(f"The bootstrap bands rest on only {bs['n_source_blocks']} blocks of "
+                    f"{bs['block_years']} year(s); they are wide and approximate.")
     au = diag.get('auto')
     if au and au['n_failed'] > 0:
         msgs.append(f"{au['n_failed']} of {au['n_requested']} auto-mode bootstrap replicates "
@@ -367,7 +371,10 @@ def decompose(
         loop.
     n_boot : int, default 0
         Block-bootstrap replicates for pointwise and simultaneous 95% bands
-        (0 or >= 2).
+        (0 or >= 2; use 200 or more for reporting).  Residuals are corrected
+        for the year-to-year variation the trend smoother removes, and a
+        t-multiplier allows for the number of blocks.  Smoothing bias is not
+        included.
     block_years : int, default 1
         Bootstrap block length in whole years.
     n_boot_auto : int, default 199
@@ -584,13 +591,14 @@ def _decompose(x, t, censored_method, transform, n_harmonics, trend_span_years, 
     if opts['n_boot'] > 0:
         mu_f = mu_fn_of(fit, t_years)
         mu_obs = trend + seas
+        add = _d.residual_correction(t_years, x_work_vals - mu_obs, w, sm, cfg['h'], L)
         tr_reps, se_reps = [], []
         n_failed, first_err = 0, None
         for child in ss_boot.spawn(opts['n_boot']):
             rng = np.random.default_rng(child)
             try:
                 tb, xb, cb, ctb = _d.block_bootstrap_series(
-                    t_years, x_lim, x_work_vals, cens, cen_type, mu_obs, mu_f, L, rng)
+                    t_years, x_lim, x_work_vals, cens, cen_type, mu_obs, mu_f, L, rng, add=add)
                 fac = (tv_factory(K, tb) if mode_used == 'time_varying'
                        else global_factory(K, tb))
                 imp_b = make_imputer(ctb)
@@ -616,13 +624,21 @@ def _decompose(x, t, censored_method, transform, n_harmonics, trend_span_years, 
                      'block_years': L, 'first_error': first_err}
         if len(tr_reps) >= 2:
             TR, SE = np.vstack(tr_reps), np.vstack(se_reps)
-            bands['trend_low'], bands['trend_high'] = np.percentile(TR, [2.5, 97.5], axis=0)
-            bands['seasonal_low'], bands['seasonal_high'] = np.percentile(SE, [2.5, 97.5], axis=0)
-            sd = TR.std(axis=0, ddof=1)
+            # Small-sample factor: the spread is estimated from n_src source blocks.
+            n_src = _d.n_full_blocks(t_years, L)
+            t_mult = float(_student_t.ppf(0.975, n_src - 1))
+            adj = float(np.sqrt(n_src / (n_src - 1.0)))
+            sd, sd_s = TR.std(axis=0, ddof=1), SE.std(axis=0, ddof=1)
+            hw, hw_s = t_mult * adj * sd, t_mult * adj * sd_s
+            bands['trend_low'], bands['trend_high'] = trend - hw, trend + hw
+            bands['seasonal_low'], bands['seasonal_high'] = seas - hw_s, seas + hw_s
             with np.errstate(invalid='ignore', divide='ignore'):
                 z = np.where(sd > 0, np.abs(TR - trend) / sd, 0.0)
-            c = float(np.percentile(z.max(axis=1), 95))
+            c = float(np.percentile(z.max(axis=1), 95)) * adj * t_mult / float(_norm.ppf(0.975))
+            c = max(c, t_mult * adj)     # never inside the pointwise band
             bands['trend_simul_low'], bands['trend_simul_high'] = trend - c * sd, trend + c * sd
+            boot_diag['n_source_blocks'] = n_src
+            boot_diag['pointwise_multiplier'] = t_mult * adj
             boot_diag['simultaneous_c'] = c
         else:
             notes.append("fewer than 2 bootstrap replicates succeeded; bands not computed")

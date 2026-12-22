@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+* **Fix: `decompose(..., n_boot=...)` uncertainty bands were much too narrow.** Nominal 95 % trend bands covered the true trend only about 50–85 % of the time in the middle of simulated records.
+  * Cause: the trend smoother removes most of the year-to-year variation from its own residuals, and the bootstrap resampled those residuals unchanged. They are now corrected first (Bell & McCaffrey, 2002), and a t-multiplier allows for the small number of yearly blocks.
+  * Coverage is now 90–95 % mid-record and 93–98 % at the last sample, on the same records. See [validation/53_Decomposition/README.md](validation/53_Decomposition/README.md#4-bootstrap-bands).
+  * **Bands from `n_boot` change: they are wider, and symmetric about the estimate.** Results without `n_boot`, and the `seasonal="auto"` test, are unchanged.
+  * New warning when the bands rest on fewer than 5 blocks.
+
 ## 0.8.0 — Opt-in seasonal-trend decomposition (`decompose`)
 
 New, **opt-in** module. **No existing default changes**, and the only change to existing results is the LWP-mode slope confidence interval fix below. The Seasonal Kendall test remains the recommended trend test for seasonal data. See [decomposition.md](decomposition.md), [Example 38](Examples/38_Seasonal_Trend_Decomposition/README.md) (irregular river phosphorus record, non-detects, and comparison with statsmodels' STL) and [Example 39](Examples/39_Seasonal_Decomposition_Airline_Passengers/README.md) (monthly airline passengers, missing months).

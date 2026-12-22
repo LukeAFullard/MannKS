@@ -97,7 +97,29 @@ Across the other 26 Round 2 records, $R$ ranged from `0.976` to `1.038`.
 
 ---
 
-## 4. Files in This Directory
+## 4. Bootstrap Bands
+
+The nominal 95% bands from `n_boot` were not validated for 0.8.0, and were much too narrow. The trend smoother removes most of the year-to-year variation from its own residuals, so resampling those residuals in 1-year blocks understated the trend's uncertainty by roughly 40%. The residuals are now corrected before resampling (`_decompose.residual_correction`), and a t-multiplier allows for the number of blocks.
+
+Coverage and half-width before → after, on identical synthetic records (noise SD 0.3, about 12 samples a year, 60 records per row, 79 replicates; ρ is the noise correlation at one month). *Needed* is 1.96 × the actual SD of the estimate. Reproduce with `band_coverage.py`.
+
+| Record | Trend, middle 60% | Trend, last sample | Trend, whole curve (simultaneous) | Seasonal | Half-width, middle (needed) | Half-width, last sample (needed) |
+|---|---|---|---|---|---|---|
+| Straight, ρ = 0, 10 yr | 0.81 → 0.95 | 0.90 → 0.93 | 0.55 → 0.88 | 0.88 → 0.98 | 0.07 → 0.13 (0.12) | 0.22 → 0.37 (0.32) |
+| Straight, ρ = 0.4, 10 yr | 0.75 → 0.92 | 0.92 → 0.97 | 0.45 → 0.88 | 0.88 → 0.97 | 0.10 → 0.18 (0.18) | 0.29 → 0.49 (0.45) |
+| Fall then level, ρ = 0, 10 yr | 0.51 → 0.91 | 0.88 → 0.97 | 0.63 → 0.97 | 0.87 → 0.98 | 0.08 → 0.16 (0.12) | 0.25 → 0.42 (0.32) |
+| Curved, ρ = 0.4, 10 yr | 0.71 → 0.92 | 0.82 → 0.97 | 0.55 → 0.97 | 0.88 → 0.97 | 0.10 → 0.19 (0.18) | 0.30 → 0.51 (0.45) |
+| Curved, ρ = 0.4, 20 yr, random dates | 0.71 → 0.90 | 0.83 → 0.93 | 0.42 → 0.88 | 0.88 → 0.95 | 0.11 → 0.19 (0.20) | 0.34 → 0.47 (0.53) |
+| Straight, ρ = 0, 10 yr, 2-year gap | 0.84 → 0.93 | 0.92 → 0.98 | 0.73 → 0.97 | 0.84 → 0.96 | 0.11 → 0.18 (0.18) | 0.23 → 0.38 (0.30) |
+| Straight, ρ = 0, 10 yr, time-varying seasonal | 0.81 → 0.95 | 0.83 → 0.93 | 0.55 → 0.90 | 0.89 → 0.97 | 0.07 → 0.13 (0.12) | 0.22 → 0.38 (0.35) |
+
+With 25% non-detects (straight trend, ρ = 0, 10 yr; 24 records, 39 replicates, corrected bands only): trend 0.95 (middle), 0.96 (last sample), 0.96 (whole curve); seasonal 0.98; half-widths 0.15 (needed 0.12) and 0.46 (needed 0.40).
+
+The standard error of a coverage near 0.95 is about 0.03 for the last-sample and whole-curve columns. The bands do not include smoothing bias, which is why coverage is slightly low where the trend bends.
+
+---
+
+## 5. Files in This Directory
 
 The full pre-registered record (plans, raw WQP snapshots with SHA-256 hashes, per-run results and findings) was removed from this folder to keep the repository small. It is preserved in the git history: Round 1 plan `95f820b`, Round 1 results `02a1724`, Round 2 plan `35352e8`, Round 2 data and harness `bad267d`, Round 2 results `9c0238d`.
 
@@ -105,5 +127,6 @@ The full pre-registered record (plans, raw WQP snapshots with SHA-256 hashes, pe
 - `figures/`: Final validation plots (`nonlinear_trend.png`, `part_a_real_round1.png`, `part_a_real_round2.png`, `part_b.png`).
 - `designs_v3.py`: Synthetic benchmark designs D01–D20 and reference harmonic+LOWESS fitter.
 - `trend_recovery.py`: Reproduces the nonlinear trend recovery table and `figures/nonlinear_trend.png`.
+- `band_coverage.py`: Coverage and width of the bootstrap bands (section 4).
 - `run_part_a.py`, `run_part_b.py`: Benchmark harnesses for Part A (synthetic & real splits) and Part B (Monte Carlo inference).
 - `data/wq_panel/`: Two cleaned USGS sampling-time templates (`01646580_00631.csv`, `05465500_00631.csv`) used by designs D07 and D08 in `designs_v3.py`.
